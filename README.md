@@ -46,11 +46,7 @@ git clone https://github.com/leatish/luci-app-freeradius3.git package/luci-app-f
 make package/luci-app-freeradius3/compile V=s
 ```
 
-需要中文翻译包时，在 menuconfig 中启用简体中文（`CONFIG_LUCI_LANG_zh_Hans`），然后构建 `luci-i18n-freeradius3-zh-cn`；也可以直接执行：
-
-```sh
-make package/luci-i18n-freeradius3-zh-cn/compile V=s
-```
+需要中文翻译包时，在 menuconfig 中启用简体中文（`CONFIG_LUCI_LANG_zh_Hans`）和翻译包 `luci-i18n-freeradius3-zh-cn`；主源码包的编译目标会同时生成主包和翻译包。
 
 GitHub Actions 在以下情况运行：
 
@@ -71,7 +67,7 @@ CI 固定使用 OpenWrt 24.10.8 SDK，并用两种 SDK 目标分别构建验证�
 
 - 直接使用两个架构无关的 ipk：
   - `luci-app-freeradius3_<version>-r1_all.ipk`
-  - `luci-i18n-freeradius3-zh-cn_<version>-r1_all.ipk`
+  - `luci-i18n-freeradius3-zh-cn_*_all.ipk`（翻译包版本由 LuCI 的 `PKG_PO_VERSION` 生成，可能与主包版本不同，以 Release 中的实际文件名为准）
 - 或使用对应目标的 zip 包：
   - `luci-app-freeradius3-v<version>-x86_64.zip`
   - `luci-app-freeradius3-v<version>-mediatek-filogic-aarch64_cortex-a53.zip`

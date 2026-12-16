@@ -43,8 +43,10 @@ copy_logs() {
 }
 trap copy_logs EXIT
 
-make -j"$(nproc)" package/luci-app-freeradius3/compile V=s
-make -j"$(nproc)" package/luci-i18n-freeradius3-zh-cn/compile V=s
+# The source package's compile target also builds its enabled subpackage
+# (luci-i18n-freeradius3-zh-cn); there is no separate top-level target for
+# the hidden translation package.
+make -j"$(nproc)" BUILD_LOG=1 package/luci-app-freeradius3/compile
 
 mkdir -p /artifacts/out
 cp -v bin/packages/*/freeradius3_ci/luci-app-freeradius3_*.ipk /artifacts/out/
