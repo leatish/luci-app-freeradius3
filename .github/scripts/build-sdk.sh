@@ -48,6 +48,17 @@ trap copy_logs EXIT
 # the hidden translation package.
 make -j"$(nproc)" BUILD_LOG=1 package/luci-app-freeradius3/compile
 
+# Compile the ucode backend with the host ucode built for the target
+# version. The package build only copies the .uc file, so this check is
+# what catches APIs or syntax not supported by the router's ucode.
+ucode_bin=/builder/staging_dir/host/bin/ucode
+if [ -x "$ucode_bin" ]; then
+	"$ucode_bin" -L /builder/staging_dir/host/lib/ucode -c \
+		/feed/luci-app-freeradius3/root/usr/share/rpcd/ucode/freeradius3.uc
+else
+	echo "warning: host ucode binary not found; skipping ucode compile check" >&2
+fi
+
 mkdir -p /artifacts/out
 cp -v bin/packages/*/freeradius3_ci/luci-app-freeradius3_*.ipk /artifacts/out/
 cp -v bin/packages/*/freeradius3_ci/luci-i18n-freeradius3-zh-cn_*.ipk /artifacts/out/

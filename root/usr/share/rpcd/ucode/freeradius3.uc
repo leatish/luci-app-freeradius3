@@ -5,7 +5,7 @@
 
 import { cursor } from 'uci';
 import {
-	access, chmod, glob, mkdir, mkdtemp, popen, readfile, rename, rmdir, stat, unlink, writefile
+	access, chmod, glob, mkdir, popen, readfile, rename, rmdir, stat, unlink, writefile
 } from 'fs';
 
 const CONFIG = 'freeradius3';
@@ -1072,9 +1072,12 @@ function eap_cert_config() {
 }
 
 function cert_temp_dir() {
-	const dir = mkdtemp('/tmp/freeradius3-luci-cert.XXXXXX');
+	// fs.mkdtemp was added to ucode after 2025.07.18; use the helper
+	// command instead so the backend also works on the older router ucode.
+	const res = run_cmd('mktemp -d /tmp/freeradius3-luci-cert.XXXXXX');
+	const dir = trim(res.output);
 
-	if (dir == null)
+	if (res.rc != 0 || dir == '')
 		die('无法创建证书处理临时目录');
 
 	chmod(dir, 0o700);
