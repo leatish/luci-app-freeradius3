@@ -1,0 +1,17 @@
+{
+	"luci-app-freeradius3": {
+		"description": "Grant access to the FreeRADIUS3 management backend",
+		"read": {
+			"ubus": {
+				"luci.freeradius3": [ "status", "check" ]
+			},
+			"uci": [ "freeradius3" ]
+		},
+		"write": {
+			"ubus": {
+				"luci.freeradius3": [ "service", "apply" ]
+			},
+			"uci": [ "freeradius3" ]
+		}
+	}
+}

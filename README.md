@@ -2,7 +2,7 @@
 
 用于管理本机 FreeRADIUS 3 服务的 LuCI 网页界面插件，主要面向 802.1X（WPA-Enterprise）认证场景。
 
-> 状态：开发中（v0.1.0 骨架阶段）。目前仓库只包含软件包骨架，功能将按步骤逐步实现。
+> 状态：开发中。后端核心（配置渲染、include 维护、配置检查与回滚、服务控制）已实现；LuCI 页面、证书/会话/日志接口、GitHub Actions 尚未实现。
 
 ## 目标环境
 
@@ -24,7 +24,7 @@
 - 插件生成文件：
   - `/etc/freeradius3/luci/clients.conf`
   - `/etc/freeradius3/luci/users`
-- 原生配置文件只追加一行 `$INCLUDE`（`clients.conf` 与 `mods-config/files/authorize`），卸载时清理
+- 原生配置文件只插入一行 `$INCLUDE` 和一行管理标记（`clients.conf` 与 `mods-config/files/authorize`），每次应用和开机都会检查
 - 证书写入 FreeRADIUS 默认路径 `/etc/freeradius3/certs/`，替换前会备份
 
 ## 构建

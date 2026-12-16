@@ -1,0 +1,19 @@
+#!/bin/sh /etc/rc.common
+# SPDX-License-Identifier: Apache-2.0
+#
+# Keep the LuCI-managed $INCLUDE lines in the FreeRADIUS configuration
+# even if a freeradius3 package upgrade replaced the stock files.
+
+START=49
+
+ensure_includes() {
+	/usr/share/freeradius3-luci/ensure-includes.sh
+}
+
+boot() {
+	ensure_includes
+}
+
+start() {
+	ensure_includes
+}
