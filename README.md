@@ -2,7 +2,7 @@
 
 用于管理本机 FreeRADIUS 3 服务的 LuCI 网页界面插件，主要面向 802.1X（WPA-Enterprise）认证场景。
 
-> 状态：开发中。后端核心（配置渲染、include 维护、配置检查与回滚、服务控制、证书管理、日志与在线会话/流量）已实现；LuCI 页面与 GitHub Actions 尚未实现。
+> 状态：开发中。后端核心（配置渲染、include 维护、配置检查与回滚、服务控制、证书管理、日志与在线会话/流量）已实现；LuCI 前端（概览、客户端、用户页面）已实现，证书、在线会话、日志页面与中文翻译待完成；GitHub Actions 尚未实现。
 
 ## 目标环境
 
@@ -13,7 +13,7 @@
 
 - 服务状态、启动/停止/重启、开机自启、监听地址与启动参数、配置检查与失败回滚
 - RADIUS 客户端（NAS）：增删改，生成 `client { ... }` 配置片段
-- 用户账号：增删改，`Cleartext-Password`，VLAN、Session-Timeout、Simultaneous-Use 等回复属性
+- 用户账号：增删改，`Cleartext-Password`，VLAN、Session-Timeout 等回复属性（v0.1 界面不提供 Simultaneous-Use 快捷项）
 - 802.1X / 证书：上传 CA 证书、服务器证书链与私钥，查看证书信息，演示证书提示与 CA 下载
 - 在线会话与本次开机以来的流量/时长（解析 accounting detail）
 - 日志查看
