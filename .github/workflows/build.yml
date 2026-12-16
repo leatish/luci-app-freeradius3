@@ -43,46 +43,45 @@ jobs:
             exit 1
           fi
 
-      - name: Prepare SDK feed
+      - name: Prepare working directories
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/feed/luci-app-freeradius3" "$RUNNER_TEMP/stage"
-          cp -a . "$RUNNER_TEMP/feed/luci-app-freeradius3"
-          rm -rf "$RUNNER_TEMP/feed/luci-app-freeradius3/.git"
+          rm -rf "$RUNNER_TEMP/feed" "$RUNNER_TEMP/artifacts"
+          mkdir -p "$RUNNER_TEMP/feed" "$RUNNER_TEMP/artifacts/out"
+          sudo chown -R 1000:1000 "$RUNNER_TEMP/feed" "$RUNNER_TEMP/artifacts"
 
       - name: Build packages
-        uses: openwrt/gh-action-sdk@v11
-        env:
-          ARCH: ${{ matrix.sdk }}
-          FEED_DIR: ${{ runner.temp }}/feed
-          FEEDNAME: freeradius3_ci
-          PACKAGES: luci-app-freeradius3 luci-i18n-freeradius3-zh-cn
-          V: s
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            --entrypoint /bin/bash \
+            -v "$GITHUB_WORKSPACE:/workspace:ro" \
+            -v "$RUNNER_TEMP/feed:/feed" \
+            -v "$RUNNER_TEMP/artifacts:/artifacts" \
+            "ghcr.io/openwrt/sdk:${{ matrix.sdk }}" \
+            /workspace/.github/scripts/build-sdk.sh
 
       - name: Collect packages
         shell: bash
         run: |
           set -euo pipefail
-          src="bin/packages/${{ matrix.arch }}/freeradius3_ci"
-          echo "Package output directory: $src"
-          ls -l "$src" || true
-          find "$src" -maxdepth 1 -type f \
-            \( -name 'luci-app-freeradius3_*.ipk' -o -name 'luci-i18n-freeradius3-zh-cn_*.ipk' \) \
-            -exec cp -v {} "$RUNNER_TEMP/stage/" \;
-          test "$(find "$RUNNER_TEMP/stage" -maxdepth 1 -name '*.ipk' | wc -l)" -eq 2
-          cat > "$RUNNER_TEMP/stage/BUILD-INFO.txt" <<EOF
+          out="$RUNNER_TEMP/artifacts/out"
+          ls -l "$out" || true
+          test "$(find "$out" -maxdepth 1 -name '*.ipk' | wc -l)" -eq 2
+          cat > "$out/BUILD-INFO.txt" <<EOF
           OpenWrt SDK image: ${{ matrix.sdk }}
           OpenWrt target: ${{ matrix.target }}
           Package architecture: ${{ matrix.arch }}
           The ipk files are architecture-independent (Architecture: all) and were built and verified with the SDK above.
           EOF
-          ls -l "$RUNNER_TEMP/stage"
+          ls -l "$out"
 
       - name: Upload package artifacts
         uses: actions/upload-artifact@v4
         with:
           name: packages-${{ matrix.label }}
-          path: ${{ runner.temp }}/stage
+          path: ${{ runner.temp }}/artifacts/out
           if-no-files-found: error
 
       - name: Upload build logs
@@ -90,7 +89,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: logs-${{ matrix.label }}
-          path: logs
+          path: ${{ runner.temp }}/artifacts/logs
           if-no-files-found: ignore
 
   release:
