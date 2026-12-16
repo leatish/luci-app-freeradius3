@@ -5,7 +5,7 @@
 
 import { cursor } from 'uci';
 import {
-	access, chmod, glob, mkdir, popen, readfile, rename, unlink, writefile
+	access, chmod, glob, mkdir, mkdtemp, popen, readfile, rename, rmdir, unlink, writefile
 } from 'fs';
 
 const CONFIG = 'freeradius3';
@@ -31,6 +31,30 @@ const MARKER = '# Managed by luci-app-freeradius3';
 const GENERATED_HEADER = MARKER + '. Do not edit; changes are overwritten on apply.\n';
 const CHECK_OUTPUT_LIMIT = 8192;
 const ACTION_OUTPUT_LIMIT = 4096;
+const OPENSSL = '/usr/bin/openssl';
+const EAP_CONFIG = RADDB + '/mods-enabled/eap';
+const CERTS_DIR = RADDB + '/certs';
+const CA_FILE = CERTS_DIR + '/ca.pem';
+const SERVER_FILE = CERTS_DIR + '/server.pem';
+const CERTS_BACKUP_DIR = BACKUP_DIR + '/certs';
+const CERT_MARKER = LUCI_DIR + '/certs.managed';
+const MAX_PEM_SIZE = 65536;
+const MAX_KEY_PASSWORD_LENGTH = 256;
+
+const SERVER_PATH_VALUES = [
+	'/etc/freeradius3/certs/server.pem',
+	'${certdir}/server.pem',
+	'${confdir}/certs/server.pem',
+	'${raddbdir}/certs/server.pem'
+];
+
+const CA_PATH_VALUES = [
+	'/etc/freeradius3/certs/ca.pem',
+	'${certdir}/ca.pem',
+	'${cadir}/ca.pem',
+	'${confdir}/certs/ca.pem',
+	'${raddbdir}/certs/ca.pem'
+];
 
 const CLIENT_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const USERNAME_RE = /^[A-Za-z0-9][A-Za-z0-9_.@+-]{0,63}$/;
@@ -860,6 +884,853 @@ function service_action(action) {
 	};
 }
 
+// --- Certificate management ---
+
+function in_list(values, needle) {
+	for (let value in values)
+		if (value == needle)
+			return true;
+
+	return false;
+}
+
+function cert_command_failed(message, output) {
+	const out = clip_output(output ?? '', 1024);
+	const detail = trim(out.text);
+
+	throw (detail == '') ? message : `${message}\n${detail}`;
+}
+
+function parse_config_scalar(raw) {
+	raw = trim(raw ?? '');
+
+	if (raw == '')
+		return '';
+
+	const quote = substr(raw, 0, 1);
+
+	if (quote == '"' || quote == "'") {
+		let out = '';
+		let i = 1;
+		let closed = false;
+
+		while (i < length(raw)) {
+			const ch = substr(raw, i, 1);
+
+			if (ch == '\\') {
+				i++;
+
+				if (i >= length(raw))
+					throw '配置值中的转义不完整';
+
+				out += substr(raw, i, 1);
+				i++;
+			}
+			else if (ch == quote) {
+				closed = true;
+				break;
+			}
+			else {
+				out += ch;
+				i++;
+			}
+		}
+
+		if (!closed)
+			throw '配置值的引号未闭合';
+
+		return out;
+	}
+
+	const hash = index(raw, '#');
+
+	if (hash >= 0)
+		raw = trim(substr(raw, 0, hash));
+
+	if (match(raw, /[[:space:]]/))
+		throw '未加引号的配置值包含空白';
+
+	return raw;
+}
+
+function read_eap_assignments(content) {
+	const found = {
+		private_key_password: [],
+		certificate_file: [],
+		private_key_file: [],
+		ca_file: []
+	};
+	let lineno = 0;
+
+	for (let line in split(content ?? '', '\n')) {
+		lineno++;
+
+		const s = trim(line);
+
+		if (s == '' || substr(s, 0, 1) == '#')
+			continue;
+
+		const eq = index(s, '=');
+
+		if (eq <= 0)
+			continue;
+
+		const key = trim(substr(s, 0, eq));
+
+		if (key != 'private_key_password' &&
+		    key != 'certificate_file' &&
+		    key != 'private_key_file' &&
+		    key != 'ca_file')
+			continue;
+
+		push(found[key], {
+			line: lineno,
+			raw: trim(substr(s, eq + 1))
+		});
+	}
+
+	return found;
+}
+
+function eap_cert_config() {
+	const content = readfile(EAP_CONFIG);
+
+	if (content == null)
+		throw '未找到 /etc/freeradius3/mods-enabled/eap，请先安装 freeradius3-mod-eap';
+
+	const found = read_eap_assignments(content);
+
+	if (length(found.certificate_file) != 1)
+		throw 'eap 配置中 certificate_file 的配置与预期不符（需要恰好一处有效设置）';
+
+	if (length(found.private_key_file) != 1)
+		throw 'eap 配置中 private_key_file 的配置与预期不符（需要恰好一处有效设置）';
+
+	if (length(found.ca_file) != 1)
+		throw 'eap 配置中 ca_file 的配置与预期不符（需要恰好一处有效设置）';
+
+	let certificate_file, private_key_file, ca_file;
+
+	try {
+		certificate_file = parse_config_scalar(found.certificate_file[0].raw);
+		private_key_file = parse_config_scalar(found.private_key_file[0].raw);
+		ca_file = parse_config_scalar(found.ca_file[0].raw);
+	}
+	catch (e) {
+		throw '解析 eap 证书路径失败：' + error_message(e);
+	}
+
+	if (!in_list(SERVER_PATH_VALUES, certificate_file) ||
+	    !in_list(SERVER_PATH_VALUES, private_key_file))
+		throw 'eap 的 certificate_file / private_key_file 不是原厂的 certs/server.pem，暂不支持管理证书';
+
+	if (!in_list(CA_PATH_VALUES, ca_file))
+		throw 'eap 的 ca_file 不是原厂的 certs/ca.pem，暂不支持管理证书';
+
+	let password = null;
+
+	if (length(found.private_key_password) > 1)
+		throw 'eap 配置中存在多个 private_key_password，暂不支持';
+
+	if (length(found.private_key_password) == 1) {
+		let value;
+
+		try {
+			value = parse_config_scalar(found.private_key_password[0].raw);
+		}
+		catch (e) {
+			throw '解析 eap 的 private_key_password 失败：' + error_message(e);
+		}
+
+		if (value != '') {
+			if (index(value, '${') >= 0 || index(value, '%{') >= 0)
+				throw 'eap 的 private_key_password 使用了变量引用，暂不支持';
+
+			if (match(value, CONTROL_CHAR_RE))
+				throw 'eap 的 private_key_password 包含控制字符，暂不支持';
+
+			password = value;
+		}
+	}
+
+	return {
+		password,
+		password_present: password != null
+	};
+}
+
+function cert_temp_dir() {
+	const dir = mkdtemp('/tmp/freeradius3-luci-cert.XXXXXX');
+
+	if (dir == null)
+		throw '无法创建证书处理临时目录';
+
+	chmod(dir, 0o700);
+
+	return dir;
+}
+
+function cleanup_temp_dir(dir) {
+	if (dir == null)
+		return;
+
+	try {
+		for (let path in (glob(dir + '/*') ?? []))
+			unlink(path);
+	}
+	catch (e) {
+	}
+
+	try {
+		rmdir(dir);
+	}
+	catch (e) {
+	}
+}
+
+function temp_write(dir, name, content, mode) {
+	const path = dir + '/' + name;
+
+	if (writefile(path, content) == null)
+		throw `写入临时文件失败：${name}`;
+
+	if (mode != null && !chmod(path, mode))
+		throw `设置临时文件权限失败：${name}`;
+
+	return path;
+}
+
+function cert_parse_x509(text) {
+	const info = {
+		subject: '',
+		issuer: '',
+		not_before: '',
+		not_after: '',
+		fingerprint: ''
+	};
+
+	for (let line in split(text ?? '', '\n')) {
+		const l = trim(line);
+		let m;
+
+		m = match(l, /^subject=(.*)$/);
+		if (m) {
+			info.subject = trim(m[1]);
+			continue;
+		}
+
+		m = match(l, /^issuer=(.*)$/);
+		if (m) {
+			info.issuer = trim(m[1]);
+			continue;
+		}
+
+		m = match(l, /^notBefore=(.*)$/);
+		if (m) {
+			info.not_before = trim(m[1]);
+			continue;
+		}
+
+		m = match(l, /^notAfter=(.*)$/);
+		if (m) {
+			info.not_after = trim(m[1]);
+			continue;
+		}
+
+		if (match(lc(l), /^sha256 fingerprint=/)) {
+			const eq = index(l, '=');
+
+			if (eq >= 0)
+				info.fingerprint = trim(substr(l, eq + 1));
+		}
+	}
+
+	return info;
+}
+
+function cert_parse_san(text) {
+	let grab = false;
+	const parts = [];
+
+	for (let line in split(text ?? '', '\n')) {
+		const l = trim(line);
+
+		if (l == '' || l == 'No extensions in certificate')
+			continue;
+
+		if (match(l, /^X509v3 Subject Alternative Name:/)) {
+			grab = true;
+			continue;
+		}
+
+		if (grab)
+			push(parts, l);
+	}
+
+	return length(parts) ? join(' ', parts) : null;
+}
+
+function cert_read_info(path) {
+	const r = run_cmd(`${OPENSSL} x509 -in ${shellquote(path)} -noout -subject -issuer -dates -fingerprint -sha256 -nameopt RFC2253 2>&1`);
+
+	if (r.rc != 0) {
+		const out = clip_output(r.output, 1024);
+
+		return {
+			valid: false,
+			present: false,
+			error: trim(out.text)
+		};
+	}
+
+	const info = cert_parse_x509(r.output);
+
+	info.valid = true;
+	info.present = true;
+
+	const san = run_cmd(`${OPENSSL} x509 -in ${shellquote(path)} -noout -ext subjectAltName 2>&1`);
+
+	info.san = (san.rc == 0) ? cert_parse_san(san.output) : null;
+
+	const exp = run_cmd(`${OPENSSL} x509 -in ${shellquote(path)} -noout -checkend 0 2>&1`);
+
+	info.expired = (exp.rc == 1);
+
+	return info;
+}
+
+function extract_pem_block(text, label) {
+	const begin = `-----BEGIN ${label}-----`;
+	const end = `-----END ${label}-----`;
+	const s = index(text ?? '', begin);
+
+	if (s < 0)
+		return null;
+
+	const e = index(text, end);
+
+	if (e < s)
+		return null;
+
+	return substr(text, s, e + length(end) - s);
+}
+
+function check_key_load(path, password) {
+	let dir = null;
+	let result;
+
+	try {
+		let passin = '-passin pass:';
+
+		if (password != null && password != '') {
+			dir = cert_temp_dir();
+			const pw = temp_write(dir, 'pw.check', password + '\n', 0o600);
+
+			passin = `-passin file:${shellquote(pw)}`;
+		}
+
+		const r = run_cmd(`${OPENSSL} pkey -in ${shellquote(path)} ${passin} -noout 2>&1`);
+		const out = clip_output(r.output, 1024);
+
+		result = {
+			ok: r.rc == 0,
+			error: (r.rc == 0) ? null : trim(out.text)
+		};
+	}
+	catch (e) {
+		result = { ok: false, error: error_message(e) };
+	}
+
+	cleanup_temp_dir(dir);
+
+	return result;
+}
+
+function prepare_certificates(ca_pem, cert_pem, key_pem, key_password) {
+	let dir = null;
+	let result = null;
+
+	try {
+		if (type(ca_pem) != 'string')
+			throw '请提供 CA 证书（PEM）';
+
+		if (type(cert_pem) != 'string')
+			throw '请提供服务器证书链（PEM）';
+
+		if (type(key_pem) != 'string')
+			throw '请提供服务器私钥（PEM）';
+
+		if (key_password == null)
+			key_password = '';
+
+		if (type(key_password) != 'string')
+			throw '私钥密码格式无效';
+
+		if (!valid_text(key_password, MAX_KEY_PASSWORD_LENGTH))
+			throw '私钥密码不能包含控制字符';
+
+		if (length(key_password) > MAX_KEY_PASSWORD_LENGTH)
+			throw '私钥密码不能超过 256 字符';
+
+		ca_pem = trim(ca_pem);
+		cert_pem = trim(cert_pem);
+		key_pem = trim(key_pem);
+
+		if (length(ca_pem) == 0 || length(ca_pem) > MAX_PEM_SIZE)
+			throw 'CA 证书为空或超过 64KB';
+
+		if (length(cert_pem) == 0 || length(cert_pem) > MAX_PEM_SIZE)
+			throw '服务器证书链为空或超过 64KB';
+
+		if (length(key_pem) == 0 || length(key_pem) > MAX_PEM_SIZE)
+			throw '服务器私钥为空或超过 64KB';
+
+		if (index(ca_pem, '-----BEGIN CERTIFICATE-----') < 0 || index(ca_pem, 'PRIVATE KEY') >= 0)
+			throw 'CA 证书必须是只包含证书的 PEM 文件';
+
+		if (index(cert_pem, '-----BEGIN CERTIFICATE-----') < 0 || index(cert_pem, 'PRIVATE KEY') >= 0)
+			throw '服务器证书链必须是只包含证书的 PEM 文件';
+
+		if (index(key_pem, 'PRIVATE KEY') < 0 || index(key_pem, 'CERTIFICATE') >= 0)
+			throw '服务器私钥必须是只包含私钥的 PEM 文件';
+
+		if (!access(OPENSSL))
+			throw '未找到 /usr/bin/openssl，请安装 openssl-util';
+
+		const eap = eap_cert_config();
+
+		dir = cert_temp_dir();
+
+		const ca_in = temp_write(dir, 'ca.in', ca_pem + '\n', 0o600);
+		const chain_in = temp_write(dir, 'chain.in', cert_pem + '\n', 0o600);
+		const key_in = temp_write(dir, 'key.in', key_pem + '\n', 0o600);
+
+		const ca_info = cert_read_info(ca_in);
+
+		if (!ca_info.valid)
+			throw 'CA 证书无法解析';
+
+		const server_info = cert_read_info(chain_in);
+
+		if (!server_info.valid)
+			throw '服务器证书链无法解析';
+
+		let passin = '-passin pass:';
+
+		if (key_password != '') {
+			const pw_user = temp_write(dir, 'pw.user', key_password + '\n', 0o600);
+
+			passin = `-passin file:${shellquote(pw_user)}`;
+		}
+
+		const plain_key = dir + '/key.plain';
+		let r = run_cmd(`${OPENSSL} pkey -in ${shellquote(key_in)} ${passin} -out ${shellquote(plain_key)} 2>&1`);
+
+		if (r.rc != 0)
+			cert_command_failed('服务器私钥无法解密或格式不支持（请检查私钥密码）', r.output);
+
+		r = run_cmd(`${OPENSSL} x509 -in ${shellquote(chain_in)} -noout -pubkey 2>&1`);
+
+		if (r.rc != 0)
+			cert_command_failed('无法读取服务器证书公钥', r.output);
+
+		const cert_pub = extract_pem_block(r.output, 'PUBLIC KEY');
+
+		r = run_cmd(`${OPENSSL} pkey -in ${shellquote(plain_key)} -pubout 2>&1`);
+
+		if (r.rc != 0)
+			cert_command_failed('无法读取服务器私钥公钥', r.output);
+
+		const key_pub = extract_pem_block(r.output, 'PUBLIC KEY');
+
+		if (cert_pub == null || key_pub == null || cert_pub != key_pub)
+			throw '服务器私钥与服务器证书不匹配';
+
+		let final_key = null;
+		let pw_expected_path = null;
+
+		if (eap.password_present) {
+			pw_expected_path = temp_write(dir, 'pw.expected', eap.password + '\n', 0o600);
+
+			const final_key_path = dir + '/key.final';
+
+			r = run_cmd(`${OPENSSL} pkey -in ${shellquote(plain_key)} -aes256 -passout file:${shellquote(pw_expected_path)} -out ${shellquote(final_key_path)} 2>&1`);
+
+			if (r.rc != 0)
+				cert_command_failed('按 eap 配置重新加密私钥失败', r.output);
+
+			final_key = readfile(final_key_path);
+		}
+		else {
+			final_key = readfile(plain_key);
+		}
+
+		if (final_key == null)
+			throw '读取最终私钥失败';
+
+		final_key = trim(final_key);
+
+		if (index(final_key, 'PRIVATE KEY') < 0)
+			throw '最终私钥格式异常';
+
+		const server_pem = cert_pem + '\n' + final_key + '\n';
+		const ca_out = ca_pem + '\n';
+
+		const server_final = temp_write(dir, 'server.final', server_pem, 0o600);
+		const ca_final = temp_write(dir, 'ca.final', ca_out, 0o600);
+
+		r = run_cmd(`${OPENSSL} x509 -in ${shellquote(server_final)} -noout 2>&1`);
+
+		if (r.rc != 0)
+			cert_command_failed('合并后的 server.pem 无法解析证书', r.output);
+
+		const final_passin = eap.password_present
+			? `-passin file:${shellquote(pw_expected_path)}`
+			: '-passin pass:';
+
+		r = run_cmd(`${OPENSSL} pkey -in ${shellquote(server_final)} ${final_passin} -noout 2>&1`);
+
+		if (r.rc != 0)
+			cert_command_failed('合并后的 server.pem 无法读取私钥（与 eap 密码不匹配）', r.output);
+
+		r = run_cmd(`${OPENSSL} x509 -in ${shellquote(ca_final)} -noout 2>&1`);
+
+		if (r.rc != 0)
+			cert_command_failed('CA 证书无法解析', r.output);
+
+		result = {
+			ok: true,
+			ca_pem: ca_out,
+			server_pem,
+			ca_info,
+			server_info,
+			key_encrypted: eap.password_present
+		};
+	}
+	catch (e) {
+		result = {
+			ok: false,
+			error: error_message(e)
+		};
+	}
+
+	cleanup_temp_dir(dir);
+
+	return result;
+}
+
+function rollback_cert_apply(snaps, was_running, service_touched) {
+	const errors = [];
+
+	for (let i = length(snaps) - 1; i >= 0; i--) {
+		try {
+			restore_file(snaps[i]);
+		}
+		catch (e) {
+			push(errors, error_message(e));
+		}
+	}
+
+	if (service_touched && was_running) {
+		try {
+			run_init('restart');
+
+			if (!wait_for_service(true, 10))
+				push(errors, '旧证书已恢复，但服务未能重新启动');
+		}
+		catch (e) {
+			push(errors, '恢复旧服务失败：' + error_message(e));
+		}
+	}
+
+	return errors;
+}
+
+function cert_apply(args) {
+	if (type(args) != 'object')
+		args = {};
+
+	if (!access(RADIUSD))
+		return failure('未找到 /usr/sbin/radiusd，请先安装 freeradius3-default');
+
+	if (!access(INIT))
+		return failure('未找到 /etc/init.d/radiusd，请先安装 freeradius3');
+
+	const prep = prepare_certificates(
+		args.ca_pem ?? '',
+		args.cert_pem ?? '',
+		args.key_pem ?? '',
+		args.key_password ?? ''
+	);
+
+	if (!prep.ok)
+		return prep;
+
+	const was_running = service_running();
+	const snaps = [
+		snapshot_file(CA_FILE, 0o644, false),
+		snapshot_file(SERVER_FILE, 0o600, false),
+		snapshot_file(CERT_MARKER, 0o600, false)
+	];
+	let service_touched = false;
+
+	try {
+		if (!ensure_dir(CERTS_DIR))
+			throw '无法创建证书目录 /etc/freeradius3/certs';
+
+		if (!write_file(CA_FILE, prep.ca_pem, 0o644))
+			throw '写入 CA 证书失败';
+
+		if (!write_file(SERVER_FILE, prep.server_pem, 0o600))
+			throw '写入服务器证书与私钥失败';
+
+		const chk = run_config_check();
+		const chk_out = clip_output(chk.output, CHECK_OUTPUT_LIMIT);
+
+		if (chk.rc != 0) {
+			const rb_errors = rollback_cert_apply(snaps, was_running, false);
+
+			return {
+				ok: false,
+				error: 'FreeRADIUS 配置检查失败',
+				rc: chk.rc,
+				check_output: chk_out.text,
+				check_truncated: chk_out.truncated,
+				rolled_back: length(rb_errors) == 0,
+				rollback_errors: rb_errors,
+				running: service_running()
+			};
+		}
+
+		if (was_running) {
+			service_touched = true;
+
+			const rs = restart_service_checked();
+
+			if (!rs.ok) {
+				const rs_out = clip_output(rs.output, ACTION_OUTPUT_LIMIT);
+				const rb_errors = rollback_cert_apply(snaps, was_running, service_touched);
+
+				return {
+					ok: false,
+					error: '新证书通过检查但服务重启失败，已回滚',
+					rc: rs.rc,
+					check_output: chk_out.text,
+					check_truncated: chk_out.truncated,
+					service_output: rs_out.text,
+					service_output_truncated: rs_out.truncated,
+					rolled_back: length(rb_errors) == 0,
+					rollback_errors: rb_errors,
+					running: service_running()
+				};
+			}
+		}
+
+		const warnings = [];
+
+		if (snaps[0].exists || snaps[1].exists) {
+			try {
+				if (!ensure_dir(CERTS_BACKUP_DIR))
+					throw '无法创建证书备份目录';
+
+				if (snaps[0].exists &&
+				    !write_file(CERTS_BACKUP_DIR + '/ca.pem', snaps[0].content, 0o644))
+					throw '备份旧 CA 证书失败';
+
+				if (snaps[1].exists &&
+				    !write_file(CERTS_BACKUP_DIR + '/server.pem', snaps[1].content, 0o600))
+					throw '备份旧服务器证书失败';
+			}
+			catch (e) {
+				push(warnings, '备份旧证书失败：' + error_message(e));
+			}
+		}
+
+		try {
+			if (!ensure_dir(LUCI_DIR))
+				throw '无法创建目录 /etc/freeradius3/luci';
+
+			const marker = sprintf('%J\n', {
+				ca_fingerprint: prep.ca_info.fingerprint,
+				server_fingerprint: prep.server_info.fingerprint
+			});
+
+			if (!write_file(CERT_MARKER, marker, 0o600))
+				throw '写入证书状态标记失败';
+		}
+		catch (e) {
+			push(warnings, '保存证书状态标记失败：' + error_message(e));
+		}
+
+		return {
+			ok: true,
+			applied: true,
+			restarted: was_running,
+			running: service_running(),
+			enabled: service_enabled(),
+			key_encrypted: prep.key_encrypted,
+			ca: prep.ca_info,
+			server: prep.server_info,
+			warnings,
+			check_output: chk_out.text,
+			check_truncated: chk_out.truncated
+		};
+	}
+	catch (e) {
+		const rb_errors = rollback_cert_apply(snaps, was_running, service_touched);
+
+		return {
+			ok: false,
+			error: '应用证书失败：' + error_message(e),
+			rolled_back: length(rb_errors) == 0,
+			rollback_errors: rb_errors,
+			running: service_running()
+		};
+	}
+}
+
+function cert_status() {
+	if (!access(OPENSSL))
+		return failure('未找到 /usr/bin/openssl，请安装 openssl-util');
+
+	const result = {
+		ok: true,
+		eap: {
+			ok: false,
+			error: null,
+			password_protected: false
+		},
+		ca: {
+			present: false,
+			valid: false
+		},
+		server: {
+			present: false,
+			valid: false,
+			key_ok: null
+		},
+		managed: false,
+		backup: {
+			ca: false,
+			server: false
+		}
+	};
+	let eap_password = null;
+
+	try {
+		const eap = eap_cert_config();
+
+		result.eap = {
+			ok: true,
+			error: null,
+			password_protected: eap.password_present
+		};
+		eap_password = eap.password;
+	}
+	catch (e) {
+		result.eap = {
+			ok: false,
+			error: error_message(e),
+			password_protected: false
+		};
+	}
+
+	if (access(CA_FILE) == true) {
+		const info = cert_read_info(CA_FILE);
+
+		info.present = true;
+		result.ca = info;
+	}
+
+	if (access(SERVER_FILE) == true) {
+		const info = cert_read_info(SERVER_FILE);
+
+		info.present = true;
+		info.key_ok = null;
+
+		const content = readfile(SERVER_FILE) ?? '';
+
+		info.key_encrypted = (index(content, 'ENCRYPTED PRIVATE KEY') >= 0 ||
+		                      index(content, 'Proc-Type: 4,ENCRYPTED') >= 0);
+
+		if (info.valid && result.eap.ok) {
+			const key = check_key_load(SERVER_FILE, eap_password);
+
+			info.key_ok = key.ok;
+
+			if (!key.ok)
+				info.key_error = key.error;
+		}
+		else if (info.valid) {
+			info.key_error = 'eap 配置不兼容，无法验证私钥';
+		}
+
+		result.server = info;
+	}
+
+	if (result.ca.valid && result.server.valid) {
+		const marker_raw = readfile(CERT_MARKER);
+
+		if (marker_raw != null) {
+			try {
+				const marker = json(marker_raw);
+
+				result.managed = (marker.ca_fingerprint == result.ca.fingerprint &&
+				                  marker.server_fingerprint == result.server.fingerprint);
+			}
+			catch (e) {
+				result.managed = false;
+			}
+		}
+	}
+
+	result.backup = {
+		ca: access(CERTS_BACKUP_DIR + '/ca.pem') == true,
+		server: access(CERTS_BACKUP_DIR + '/server.pem') == true
+	};
+
+	return result;
+}
+
+function cert_get_ca() {
+	const pem = readfile(CA_FILE);
+
+	if (pem == null)
+		return failure('尚未安装 CA 证书');
+
+	if (length(pem) > MAX_PEM_SIZE)
+		return failure('CA 证书文件过大');
+
+	return { ok: true, pem };
+}
+
+function call_cert_status() {
+	try {
+		return cert_status();
+	}
+	catch (e) {
+		return failure(e);
+	}
+}
+
+function call_cert_ca() {
+	try {
+		return cert_get_ca();
+	}
+	catch (e) {
+		return failure(e);
+	}
+}
+
+function call_cert_apply(request) {
+	try {
+		return cert_apply(request?.args);
+	}
+	catch (e) {
+		return failure(e);
+	}
+}
+
 function call_status() {
 	try {
 		return get_status();
@@ -909,6 +1780,21 @@ const methods = {
 	service: {
 		args: { action: 'action' },
 		call: call_service
+	},
+	cert_status: {
+		call: call_cert_status
+	},
+	cert_ca: {
+		call: call_cert_ca
+	},
+	cert_apply: {
+		args: {
+			ca_pem: 'ca_pem',
+			cert_pem: 'cert_pem',
+			key_pem: 'key_pem',
+			key_password: 'key_password'
+		},
+		call: call_cert_apply
 	}
 };
 
