@@ -1,0 +1,746 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8"
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:438 root/usr/share/luci/menu.d/luci-app-freeradius3.json:51
+msgid "802.1X / Certificates"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:14
+msgid "802.1X users"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:55
+msgid "Accounting directory: %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:148
+msgid "Active"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:90 htdocs/luci-static/resources/view/freeradius3/sessions.js:130
+msgid "Active sessions"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/clients.js:23
+msgid "Add client"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:23
+msgid "Add user"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:386
+msgid "All three PEM inputs are required."
+msgstr ""
+
+#: htdocs/luci-static/resources/freeradius3/common.js:151 htdocs/luci-static/resources/freeradius3/common.js:370
+msgid "Apply failed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:79
+msgid "Autostart disabled."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:77
+msgid "Autostart enabled."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:155 htdocs/luci-static/resources/view/freeradius3/certs.js:154 htdocs/luci-static/resources/view/freeradius3/certs.js:156
+msgid "Available"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:153
+msgid "CA backup"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:159 htdocs/luci-static/resources/view/freeradius3/certs.js:330
+msgid "CA certificate"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:28 htdocs/luci-static/resources/view/freeradius3/certs.js:45
+msgid "CA download failed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:412 htdocs/luci-static/resources/view/freeradius3/certs.js:417
+msgid "Certificate applied successfully."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:126
+msgid "Certificate management is disabled"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:104 htdocs/luci-static/resources/view/freeradius3/certs.js:119
+msgid "Certificate status"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:121
+msgid "Certificates currently used by the original eap configuration."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:132 htdocs/luci-static/resources/view/freeradius3/overview.js:186
+msgid "Check configuration"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:228
+msgid "Clear file"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/clients.js:27
+msgid "Client"
+msgstr ""
+
+#: root/usr/share/luci/menu.d/luci-app-freeradius3.json:27
+msgid "Clients"
+msgstr ""
+
+#: htdocs/luci-static/resources/freeradius3/common.js:145
+msgid "Close"
+msgstr ""
+
+#: htdocs/luci-static/resources/freeradius3/common.js:125
+msgid "Command output:"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:144
+msgid "Compatible"
+msgstr ""
+
+#: htdocs/luci-static/resources/freeradius3/common.js:316
+msgid "Configuration applied successfully."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:60 htdocs/luci-static/resources/view/freeradius3/overview.js:64
+msgid "Configuration check failed"
+msgstr ""
+
+#: htdocs/luci-static/resources/freeradius3/common.js:120
+msgid "Configuration check output:"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:60
+msgid "Configuration check passed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:198
+msgid "Configure the FreeRADIUS daemon used for 802.1X."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/clients.js:17
+msgid "Configured clients"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:17
+msgid "Configured users"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:42
+msgid "DEFAULT is a reserved FreeRADIUS keyword and cannot be used as a username."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:181
+msgid "Disable autostart"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:154
+msgid "Disabled"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:105 htdocs/luci-static/resources/view/freeradius3/sessions.js:151
+msgid "Download"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:174
+msgid "Download CA"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:103 htdocs/luci-static/resources/view/freeradius3/sessions.js:149
+msgid "Duration"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/clients.js:18
+msgid "Each client needs a unique name, an IP address or network, and a shared secret."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:18
+msgid "Each user needs a unique username and a password. VLAN and Session-Timeout are optional RADIUS reply attributes."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:181
+msgid "Enable autostart"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:154 htdocs/luci-static/resources/view/freeradius3/clients.js:58 htdocs/luci-static/resources/view/freeradius3/users.js:63
+msgid "Enabled"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:84
+msgid "Encrypted"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:76
+msgid "Expired"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:210
+msgid "Extra arguments"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:91
+msgid "Failed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:63
+msgid "Files failed: %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:57
+msgid "Files read: %s of %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:77
+msgid "Fingerprint (SHA-256)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:197
+msgid "FreeRADIUS"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:145
+msgid "FreeRADIUS is not installed or the service init script is missing."
+msgstr ""
+
+#: root/usr/share/rpcd/acl.d/luci-app-freeradius3.json:3
+msgid "Grant access to the FreeRADIUS3 management backend"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:144
+msgid "Incompatible"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:63
+msgid "Invalid certificate"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/clients.js:47
+msgid "IP address or network"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:206
+msgid "IPv4 or IPv6 address to bind to. Leave empty to listen on all addresses."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/clients.js:48
+msgid "IPv4 or IPv6 address, optionally followed by a CIDR prefix (for example 192.168.1.0/24)."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:73
+msgid "Issuer"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:95
+msgid "Key check"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:155
+msgid "Last good configuration"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:102
+msgid "Last update"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/clients.js:33
+msgid "Letters, digits, dot, underscore and hyphen only. Must be unique. Use 1-64 characters."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:33
+msgid "Letters, digits, dot, underscore, at sign, plus sign and hyphen only. Must be unique. Use 1-64 characters."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:205
+msgid "Listen address"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/logs.js:50
+msgid "Log file: %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/logs.js:94 root/usr/share/luci/menu.d/luci-app-freeradius3.json:75
+msgid "Logs"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:98
+msgid "MAC / IP"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:152
+msgid "Managed by this plugin"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/clients.js:32
+msgid "Name"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:99
+msgid "NAS"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:152
+msgid "No"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:140
+msgid "No accounting records found."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:91
+msgid "No active sessions found."
+msgstr ""
+
+#: htdocs/luci-static/resources/freeradius3/common.js:350
+msgid "No changes to apply."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/logs.js:55
+msgid "No explicit log file setting was found; using the default path."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:212 htdocs/luci-static/resources/view/freeradius3/certs.js:222 htdocs/luci-static/resources/view/freeradius3/certs.js:241 htdocs/luci-static/resources/view/freeradius3/certs.js:405
+msgid "No file selected"
+msgstr ""
+
+#: htdocs/luci-static/resources/freeradius3/common.js:143 htdocs/luci-static/resources/view/freeradius3/overview.js:54
+msgid "No output"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:153
+msgid "none"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:155 htdocs/luci-static/resources/view/freeradius3/certs.js:154 htdocs/luci-static/resources/view/freeradius3/certs.js:156
+msgid "Not available"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:93
+msgid "Not checked"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:149
+msgid "Not configured"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:84
+msgid "Not encrypted"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:151 htdocs/luci-static/resources/view/freeradius3/certs.js:60
+msgid "Not installed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:89
+msgid "OK"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:181 root/usr/share/luci/menu.d/luci-app-freeradius3.json:63
+msgid "Online Sessions"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:348
+msgid "Optional"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:211
+msgid "Optional command-line arguments passed to radiusd, for example -x."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:68
+msgid "Optional FreeRADIUS reply attributes. Add one line per attribute, for example Reply-Message = \"Welcome\"."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:54
+msgid "Optional. Assigns a dynamic VLAN through RADIUS tunnel attributes when the NAS supports it."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:59
+msgid "Optional. Maximum session duration passed to the NAS as Session-Timeout."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:143
+msgid "Original eap configuration"
+msgstr ""
+
+#: root/usr/share/luci/menu.d/luci-app-freeradius3.json:15
+msgid "Overview"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:47
+msgid "Password"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:208
+msgid "Paste PEM text here"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:301
+msgid "Paste PEM text instead"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:336
+msgid "PEM certificate chain starting with the server certificate, followed by intermediates if any."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:331
+msgid "PEM certificate of the CA that signs the server certificate."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:341
+msgid "PEM private key matching the server certificate. It may be encrypted."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:375
+msgid "Please wait for the selected files to finish loading."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:83
+msgid "Private key"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:148 htdocs/luci-static/resources/view/freeradius3/certs.js:356
+msgid "Private key password"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:152
+msgid "Process ID"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:149
+msgid "Protected"
+msgstr ""
+
+#: root/usr/share/luci/menu.d/luci-app-freeradius3.json:3
+msgid "Radius"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/clients.js:14
+msgid "RADIUS clients"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/clients.js:15
+msgid "RADIUS clients (NAS) that are allowed to send authentication and accounting requests. The built-in localhost clients are not shown here."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:253
+msgid "Reading file…"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:127 htdocs/luci-static/resources/view/freeradius3/overview.js:191 htdocs/luci-static/resources/view/freeradius3/certs.js:113 htdocs/luci-static/resources/view/freeradius3/certs.js:168 htdocs/luci-static/resources/view/freeradius3/sessions.js:186 htdocs/luci-static/resources/view/freeradius3/logs.js:99
+msgid "Refresh"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:46 htdocs/luci-static/resources/view/freeradius3/overview.js:104
+msgid "Refresh failed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:67
+msgid "Reply attributes"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:175
+msgid "Restart"
+msgstr ""
+
+#: htdocs/luci-static/resources/freeradius3/common.js:131
+msgid "Rollback errors:"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:151
+msgid "Running"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:426
+msgid "Select all three PEM files for each upload: the CA certificate, the server certificate chain and the matching private key. The original eap configuration is not modified."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:155
+msgid "Server backup"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:161
+msgid "Server certificate and private key"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:335
+msgid "Server certificate chain"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:340
+msgid "Server private key"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:81
+msgid "Service action completed."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:95 htdocs/luci-static/resources/view/freeradius3/overview.js:97
+msgid "Service action failed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/logs.js:40 htdocs/luci-static/resources/view/freeradius3/logs.js:61 htdocs/luci-static/resources/view/freeradius3/logs.js:85
+msgid "Service log"
+msgstr ""
+
+#: htdocs/luci-static/resources/freeradius3/common.js:123
+msgid "Service output:"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:75
+msgid "Service restarted."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:200
+msgid "Service settings"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:71
+msgid "Service started."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:118 htdocs/luci-static/resources/view/freeradius3/overview.js:138
+msgid "Service status"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:73
+msgid "Service stopped."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:40
+msgid "Session data"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:100
+msgid "Session ID"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:58
+msgid "Session timeout (seconds)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:147
+msgid "Sessions"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/clients.js:52
+msgid "Shared secret"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/clients.js:53
+msgid "Shared with the NAS. Up to 128 characters."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/logs.js:67
+msgid "Showing the last %s lines."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:79
+msgid "Some accounting files could not be read."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:73
+msgid "Some accounting files were skipped or only partially read, so the traffic totals may be incomplete."
+msgstr ""
+
+#: htdocs/luci-static/resources/freeradius3/common.js:128 htdocs/luci-static/resources/view/freeradius3/overview.js:57
+msgid "Some output was truncated."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:163
+msgid "Start"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:154
+msgid "Start on boot"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:101
+msgid "Started"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:150
+msgid "State"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:169
+msgid "Stop"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:151
+msgid "Stopped"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:72
+msgid "Subject"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:79
+msgid "Subject Alternative Name"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:84
+msgid "Summary"
+msgstr ""
+
+#: htdocs/luci-static/resources/freeradius3/common.js:113
+msgid "The configuration has been saved but validation failed. Correct it and apply again."
+msgstr ""
+
+#: htdocs/luci-static/resources/freeradius3/common.js:100
+msgid "The configuration was rolled back to the last successfully applied state."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:138
+msgid "The current certificates are not managed by this plugin and may be the stock demo certificates. Upload your own CA and server certificates before using 802.1X."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/logs.js:71
+msgid "The displayed output was truncated."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/logs.js:59
+msgid "The log file does not exist yet."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/logs.js:76
+msgid "The log file is empty."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:127
+msgid "The original eap configuration could not be used for certificate management. Uploads are disabled until it is restored."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:353
+msgid "The original eap configuration does not configure a key password. Leave this field empty unless the uploaded key is encrypted."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:352
+msgid "The original eap configuration expects a password-protected key. Enter the password of the uploaded key if needed; it will be re-encrypted with the configured eap password."
+msgstr ""
+
+#: htdocs/luci-static/resources/freeradius3/common.js:102
+msgid "The previous files were restored."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:432
+msgid "The private key password is only used in memory and is not stored."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:201
+msgid "These settings are rendered into /etc/default/radiusd."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/clients.js:42
+msgid "This name is reserved for a built-in client."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:67
+msgid "Traffic and duration are taken from the newest accounting record of each session. Data is stored in memory and resets after a reboot."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:139 htdocs/luci-static/resources/view/freeradius3/sessions.js:167
+msgid "Traffic by user"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:41
+msgid "Unable to read accounting sessions."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:105
+msgid "Unable to read the certificate status."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:119
+msgid "Unable to read the FreeRADIUS service status."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/logs.js:41
+msgid "Unable to read the log file."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:272 htdocs/luci-static/resources/view/freeradius3/certs.js:280
+msgid "Unable to read the selected file."
+msgstr ""
+
+#: htdocs/luci-static/resources/freeradius3/common.js:82 htdocs/luci-static/resources/freeradius3/common.js:97 htdocs/luci-static/resources/freeradius3/common.js:134 htdocs/luci-static/resources/freeradius3/common.js:312 htdocs/luci-static/resources/view/freeradius3/overview.js:21 htdocs/luci-static/resources/view/freeradius3/certs.js:19 htdocs/luci-static/resources/view/freeradius3/certs.js:130
+msgid "Unknown error"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:48
+msgid "Up to 128 characters. Stored in the plugin UCI configuration, not in the generated users file in cleartext."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:104 htdocs/luci-static/resources/view/freeradius3/sessions.js:150
+msgid "Upload"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:367
+msgid "Upload and apply"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:69
+msgid "Upload and download are based on Acct-Input-Octets and Acct-Output-Octets reported by the NAS."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:424
+msgid "Upload certificate files"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/clients.js:39
+msgid "Use 1-64 letters, digits, dot, underscore or hyphen, starting with a letter or digit."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:39
+msgid "Use 1-64 letters, digits, dot, underscore, at sign, plus sign or hyphen, starting with a letter or digit."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:27 htdocs/luci-static/resources/view/freeradius3/sessions.js:97 htdocs/luci-static/resources/view/freeradius3/sessions.js:146
+msgid "User"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:32
+msgid "Username"
+msgstr ""
+
+#: root/usr/share/luci/menu.d/luci-app-freeradius3.json:39
+msgid "Users"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:15
+msgid "Users who may authenticate via 802.1X/EAP. Passwords and reply attributes are stored in the plugin UCI configuration."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:76
+msgid "Valid"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:74
+msgid "Valid from"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:75
+msgid "Valid until"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:76
+msgid "Validity"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/users.js:53
+msgid "VLAN ID"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/overview.js:143
+msgid "Warning:"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/certs.js:152
+msgid "Yes"
+msgstr ""

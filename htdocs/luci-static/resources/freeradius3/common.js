@@ -33,6 +33,37 @@ const callService = rpc.declare({
 	reject: true
 });
 
+const callCertStatus = rpc.declare({
+	object: 'luci.freeradius3',
+	method: 'cert_status',
+	reject: true
+});
+
+const callCertCa = rpc.declare({
+	object: 'luci.freeradius3',
+	method: 'cert_ca',
+	reject: true
+});
+
+const callCertApply = rpc.declare({
+	object: 'luci.freeradius3',
+	method: 'cert_apply',
+	params: [ 'ca_pem', 'cert_pem', 'key_pem', 'key_password' ],
+	reject: true
+});
+
+const callLog = rpc.declare({
+	object: 'luci.freeradius3',
+	method: 'log',
+	reject: true
+});
+
+const callSessions = rpc.declare({
+	object: 'luci.freeradius3',
+	method: 'sessions',
+	reject: true
+});
+
 const callUciApply = rpc.declare({
 	object: 'uci',
 	method: 'apply',
@@ -68,7 +99,7 @@ function resultToText(res) {
 	if (res.uci_rolled_back)
 		parts.push(_('The configuration was rolled back to the last successfully applied state.'));
 	else if (res.rolled_back)
-		parts.push(_('The generated configuration files were restored to the previous state.'));
+		parts.push(_('The previous files were restored.'));
 
 	if (res.error)
 		parts.push(String(res.error));
@@ -218,6 +249,84 @@ function serviceAction(action) {
 	}, 45);
 }
 
+function certStatus() {
+	return callCertStatus();
+}
+
+function certCa() {
+	return callCertCa();
+}
+
+function certApply(payload) {
+	return withRpcTimeout(function() {
+		return callCertApply(payload.ca_pem, payload.cert_pem, payload.key_pem, payload.key_password);
+	}, 120);
+}
+
+function logData() {
+	return callLog();
+}
+
+function sessionData() {
+	return callSessions();
+}
+
+function formatBytes(value) {
+	value = Number(value);
+
+	if (!isFinite(value) || value < 0)
+		return '-';
+
+	const units = [ 'B', 'KiB', 'MiB', 'GiB', 'TiB' ];
+	let index = 0;
+
+	while (value >= 1024 && index < units.length - 1) {
+		value /= 1024;
+		index++;
+	}
+
+	return (index == 0 ? String(Math.round(value)) : value.toFixed(1)) + ' ' + units[index];
+}
+
+function formatDuration(value) {
+	let seconds = Math.floor(Number(value));
+
+	if (!isFinite(seconds) || seconds < 0)
+		return '-';
+
+	const hours = Math.floor(seconds / 3600);
+	const minutes = Math.floor((seconds % 3600) / 60);
+	const rest = seconds % 60;
+
+	if (hours > 0)
+		return `${hours}h ${minutes}m ${rest}s`;
+
+	if (minutes > 0)
+		return `${minutes}m ${rest}s`;
+
+	return `${rest}s`;
+}
+
+function finishApplyResult(res, successMessage) {
+	if (res == null)
+		res = { ok: false, error: _('Unknown error') };
+
+	if (res.ok) {
+		storePending(PENDING_SUCCESS_KEY, {
+			message: successMessage || _('Configuration applied successfully.')
+		});
+		window.location.reload();
+		return;
+	}
+
+	if (storePending(PENDING_ERROR_KEY, res)) {
+		window.location.reload();
+		return;
+	}
+
+	showResultError(res);
+}
+
 function saveAndApply(view, ev) {
 	let saved = false;
 
@@ -247,20 +356,7 @@ function saveAndApply(view, ev) {
 				}).then(function() {
 					return applyConfig();
 				}).then(function(res) {
-					if (res != null && res.ok) {
-						storePending(PENDING_SUCCESS_KEY, {
-							message: _('Configuration applied successfully.')
-						});
-						window.location.reload();
-						return;
-					}
-
-					if (storePending(PENDING_ERROR_KEY, res)) {
-						window.location.reload();
-						return;
-					}
-
-					showResultError(res);
+					finishApplyResult(res);
 				});
 			});
 		})
@@ -280,6 +376,14 @@ return baseclass.extend({
 	callCheck: callCheck,
 	applyConfig: applyConfig,
 	serviceAction: serviceAction,
+	certStatus: certStatus,
+	certCa: certCa,
+	certApply: certApply,
+	logData: logData,
+	sessionData: sessionData,
+	formatBytes: formatBytes,
+	formatDuration: formatDuration,
+	finishApplyResult: finishApplyResult,
 	saveAndApply: saveAndApply,
 	schedulePendingMessages: schedulePendingMessages,
 	showTextModal: showTextModal,

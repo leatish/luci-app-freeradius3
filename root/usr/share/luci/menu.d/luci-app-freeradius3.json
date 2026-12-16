@@ -45,5 +45,41 @@
 		"depends": {
 			"acl": [ "luci-app-freeradius3" ]
 		}
+	},
+
+	"admin/network/radius/certs": {
+		"title": "802.1X / Certificates",
+		"order": 40,
+		"action": {
+			"type": "view",
+			"path": "freeradius3/certs"
+		},
+		"depends": {
+			"acl": [ "luci-app-freeradius3" ]
+		}
+	},
+
+	"admin/network/radius/sessions": {
+		"title": "Online Sessions",
+		"order": 50,
+		"action": {
+			"type": "view",
+			"path": "freeradius3/sessions"
+		},
+		"depends": {
+			"acl": [ "luci-app-freeradius3" ]
+		}
+	},
+
+	"admin/network/radius/logs": {
+		"title": "Logs",
+		"order": 60,
+		"action": {
+			"type": "view",
+			"path": "freeradius3/logs"
+		},
+		"depends": {
+			"acl": [ "luci-app-freeradius3" ]
+		}
 	}
 }
