@@ -2,7 +2,7 @@
 
 用于管理本机 FreeRADIUS 3 服务的 LuCI 网页界面插件，主要面向 802.1X（WPA-Enterprise）认证场景。
 
-> 状态：开发中。后端核心与 LuCI 前端（概览、客户端、用户、802.1X / 证书、在线会话、日志）已实现，并包含 zh_Hans 翻译；GitHub Actions 尚未实现。
+> 状态：开发中。后端核心与 LuCI 前端（概览、客户端、用户、802.1X / 证书、在线会话、日志）已实现，包含 zh_Hans 翻译，并配置了 GitHub Actions 自动构建与发布。
 
 ## 目标环境
 
@@ -31,13 +31,13 @@
 ## 说明
 
 - LuCI 菜单位于 网络 → Radius，包含 概览、客户端、用户、802.1X / 证书、在线会话、日志 6 个页面。
-- 界面源字符串为英文；中文界面需要同时安装 `luci-i18n-freeradius3-zh-cn` 翻译包。
+- 界面源字符串为英文；中文界面需要同时安装 `luci-i18n-freeradius3-zh-cn` 翻译包；标准 LuCI 按钮的中文由系统的基础中文语言包提供。
 - 页面中的“保存并应用”会先把表单提交到 UCI，再调用后端校验和应用；后端校验失败时，本次已保存的 UCI 修改会保留以便修正，正在运行的 `radiusd` 继续使用上一次成功应用的配置。
 - 原厂默认配置没有启用会话数据库（`session` 段中的 `radutmp` 是注释掉的），因此 v0.1 界面暂不提供 `Simultaneous-Use` 快捷项；如自行启用 radutmp 或 SQL 会话库，可手工在 UCI 中设置 `simultaneous_use`，后端仍会生成对应的检查项。
 
 ## 构建
 
-本仓库为单个 OpenWrt 软件包。构建需要 LuCI feed（`luci.mk` 来自 LuCI feed）：
+本仓库为一个 OpenWrt 源码包（主包 `luci-app-freeradius3` 与翻译包 `luci-i18n-freeradius3-zh-cn`）。构建需要 LuCI feed（`luci.mk` 来自 LuCI feed）：
 
 ```sh
 git clone https://github.com/leatish/luci-app-freeradius3.git package/luci-app-freeradius3
@@ -46,7 +46,45 @@ git clone https://github.com/leatish/luci-app-freeradius3.git package/luci-app-f
 make package/luci-app-freeradius3/compile V=s
 ```
 
-GitHub Actions 自动构建与发布将在后续步骤中实现。
+需要中文翻译包时，在 menuconfig 中启用简体中文（`CONFIG_LUCI_LANG_zh_Hans`），然后构建 `luci-i18n-freeradius3-zh-cn`；也可以直接执行：
+
+```sh
+make package/luci-i18n-freeradius3-zh-cn/compile V=s
+```
+
+GitHub Actions 在以下情况运行：
+
+- 推送到 `main`
+- 推送 `v*` 标签（标签必须与 `PKG_VERSION` 对应，例如 `v0.1.0`，此时额外创建 GitHub Release）
+- 手动触发（Actions → Build packages → Run workflow）
+
+CI 固定使用 OpenWrt 24.10.8 SDK，并用两种 SDK 目标分别构建验证：
+
+- `x86_64`（`x86/64`）
+- `mediatek/filogic`（`aarch64_cortex-a53`）
+
+主包和翻译包的 `Architecture` 都是 `all`，同一个 ipk 可跨架构使用；CI 仍会为两个目标分别生成 zip 包。
+
+## 安装
+
+从 GitHub Release 下载以下两种形式之一：
+
+- 直接使用两个架构无关的 ipk：
+  - `luci-app-freeradius3_<version>-r1_all.ipk`
+  - `luci-i18n-freeradius3-zh-cn_<version>-r1_all.ipk`
+- 或使用对应目标的 zip 包：
+  - `luci-app-freeradius3-v<version>-x86_64.zip`
+  - `luci-app-freeradius3-v<version>-mediatek-filogic-aarch64_cortex-a53.zip`
+
+安装主包和翻译包：
+
+```sh
+opkg install luci-app-freeradius3_*.ipk luci-i18n-freeradius3-zh-cn_*.ipk
+```
+
+依赖（`freeradius3-default`、`rpcd-mod-ucode`、`openssl-util`、`luci-base` 等）由路由器的 OpenWrt 软件源提供。安装后如果界面不是中文，请在 LuCI 的 系统 → 语言和界面 中选择简体中文。
+
+TR3000（Cudy TR3000，MT7981B）属于 `mediatek/filogic`，架构为 `aarch64_cortex-a53`；请使用该架构的 OpenWrt 软件源安装依赖。插件本身和翻译包都是 `all`，不需要为 A53 单独编译，但 CI 会使用对应的 SDK 构建验证。
 
 ## 许可证
 
