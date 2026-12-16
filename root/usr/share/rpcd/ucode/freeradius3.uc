@@ -505,10 +505,10 @@ function restore_file(snap) {
 
 	if (snap.inplace) {
 		if (!write_file_inplace(snap.path, snap.content))
-			throw `恢复失败：${snap.path}`;
+			die(`恢复失败：${snap.path}`);
 	}
 	else if (!write_file(snap.path, snap.content, snap.mode)) {
-		throw `恢复失败：${snap.path}`;
+		die(`恢复失败：${snap.path}`);
 	}
 }
 
@@ -706,10 +706,10 @@ function apply_config() {
 	try {
 		if (!ensure_dir(LUCI_DIR) || !ensure_dir(BACKUP_DIR) ||
 		    !ensure_dir(LAST_GOOD_DIR) || !ensure_dir(FAILED_DIR))
-			throw '无法创建配置目录 /etc/freeradius3/luci';
+			die('无法创建配置目录 /etc/freeradius3/luci');
 
 		if (!ensure_dir('/etc/default'))
-			throw '无法创建目录 /etc/default';
+			die('无法创建目录 /etc/default');
 
 		const pre_default = snaps[2].content;
 
@@ -717,7 +717,7 @@ function apply_config() {
 		    match(pre_default, /Managed by luci-app-freeradius3/) == null &&
 		    !access(ORIG_RADIUSD_DEFAULT)) {
 			if (!write_file(ORIG_RADIUSD_DEFAULT, pre_default, 0o600))
-				throw '备份原始 /etc/default/radiusd 失败';
+				die('备份原始 /etc/default/radiusd 失败');
 		}
 
 		const clients_fragment = render_clients(model.clients);
@@ -727,19 +727,19 @@ function apply_config() {
 		const authorize = ensure_include(snaps[4].content, INCLUDE_USERS);
 
 		if (!write_file(CLIENTS_FRAGMENT, clients_fragment, 0o600))
-			throw '写入客户端配置失败';
+			die('写入客户端配置失败');
 
 		if (!write_file(USERS_FRAGMENT, users_fragment, 0o600))
-			throw '写入用户配置失败';
+			die('写入用户配置失败');
 
 		if (!write_file_inplace(CLIENTS_FILE, clients_conf))
-			throw '写入 clients.conf 失败';
+			die('写入 clients.conf 失败');
 
 		if (!write_file_inplace(AUTHORIZE_FILE, authorize))
-			throw '写入 authorize 失败';
+			die('写入 authorize 失败');
 
 		if (!write_file(RADIUSD_DEFAULT, radiusd_default, 0o600))
-			throw '写入 /etc/default/radiusd 失败';
+			die('写入 /etc/default/radiusd 失败');
 
 		chmod(UCI_FILE, 0o600);
 		chmod(LUCI_DIR, 0o700);
@@ -794,10 +794,10 @@ function apply_config() {
 		}
 
 		if (attempted_uci == null)
-			throw '无法读取 /etc/config/freeradius3';
+			die('无法读取 /etc/config/freeradius3');
 
 		if (!write_file(LAST_GOOD_UCI, attempted_uci, 0o600))
-			throw '保存上次成功配置快照失败';
+			die('保存上次成功配置快照失败');
 
 		return {
 			ok: true,
@@ -906,7 +906,7 @@ function cert_command_failed(message, output) {
 	const out = clip_output(output ?? '', 1024);
 	const detail = trim(out.text);
 
-	throw (detail == '') ? message : `${message}\n${detail}`;
+	die((detail == '') ? message : `${message}\n${detail}`);
 }
 
 function parse_config_scalar(raw) {
@@ -929,7 +929,7 @@ function parse_config_scalar(raw) {
 				i++;
 
 				if (i >= length(raw))
-					throw '配置值中的转义不完整';
+					die('配置值中的转义不完整');
 
 				out += substr(raw, i, 1);
 				i++;
@@ -945,7 +945,7 @@ function parse_config_scalar(raw) {
 		}
 
 		if (!closed)
-			throw '配置值的引号未闭合';
+			die('配置值的引号未闭合');
 
 		return out;
 	}
@@ -956,7 +956,7 @@ function parse_config_scalar(raw) {
 		raw = trim(substr(raw, 0, hash));
 
 	if (match(raw, /[[:space:]]/))
-		throw '未加引号的配置值包含空白';
+		die('未加引号的配置值包含空白');
 
 	return raw;
 }
@@ -1008,18 +1008,18 @@ function eap_cert_config() {
 	const content = readfile(EAP_CONFIG);
 
 	if (content == null)
-		throw '未找到 /etc/freeradius3/mods-enabled/eap，请先安装 freeradius3-mod-eap';
+		die('未找到 /etc/freeradius3/mods-enabled/eap，请先安装 freeradius3-mod-eap');
 
 	const found = read_eap_assignments(content);
 
 	if (length(found.certificate_file) != 1)
-		throw 'eap 配置中 certificate_file 的配置与预期不符（需要恰好一处有效设置）';
+		die('eap 配置中 certificate_file 的配置与预期不符（需要恰好一处有效设置）');
 
 	if (length(found.private_key_file) != 1)
-		throw 'eap 配置中 private_key_file 的配置与预期不符（需要恰好一处有效设置）';
+		die('eap 配置中 private_key_file 的配置与预期不符（需要恰好一处有效设置）');
 
 	if (length(found.ca_file) != 1)
-		throw 'eap 配置中 ca_file 的配置与预期不符（需要恰好一处有效设置）';
+		die('eap 配置中 ca_file 的配置与预期不符（需要恰好一处有效设置）');
 
 	let certificate_file, private_key_file, ca_file;
 
@@ -1029,20 +1029,20 @@ function eap_cert_config() {
 		ca_file = parse_config_scalar(found.ca_file[0].raw);
 	}
 	catch (e) {
-		throw '解析 eap 证书路径失败：' + error_message(e);
+		die('解析 eap 证书路径失败：' + error_message(e));
 	}
 
 	if (!in_list(SERVER_PATH_VALUES, certificate_file) ||
 	    !in_list(SERVER_PATH_VALUES, private_key_file))
-		throw 'eap 的 certificate_file / private_key_file 不是原厂的 certs/server.pem，暂不支持管理证书';
+		die('eap 的 certificate_file / private_key_file 不是原厂的 certs/server.pem，暂不支持管理证书');
 
 	if (!in_list(CA_PATH_VALUES, ca_file))
-		throw 'eap 的 ca_file 不是原厂的 certs/ca.pem，暂不支持管理证书';
+		die('eap 的 ca_file 不是原厂的 certs/ca.pem，暂不支持管理证书');
 
 	let password = null;
 
 	if (length(found.private_key_password) > 1)
-		throw 'eap 配置中存在多个 private_key_password，暂不支持';
+		die('eap 配置中存在多个 private_key_password，暂不支持');
 
 	if (length(found.private_key_password) == 1) {
 		let value;
@@ -1051,15 +1051,15 @@ function eap_cert_config() {
 			value = parse_config_scalar(found.private_key_password[0].raw);
 		}
 		catch (e) {
-			throw '解析 eap 的 private_key_password 失败：' + error_message(e);
+			die('解析 eap 的 private_key_password 失败：' + error_message(e));
 		}
 
 		if (value != '') {
 			if (index(value, '${') >= 0 || index(value, '%{') >= 0)
-				throw 'eap 的 private_key_password 使用了变量引用，暂不支持';
+				die('eap 的 private_key_password 使用了变量引用，暂不支持');
 
 			if (match(value, CONTROL_CHAR_RE))
-				throw 'eap 的 private_key_password 包含控制字符，暂不支持';
+				die('eap 的 private_key_password 包含控制字符，暂不支持');
 
 			password = value;
 		}
@@ -1075,7 +1075,7 @@ function cert_temp_dir() {
 	const dir = mkdtemp('/tmp/freeradius3-luci-cert.XXXXXX');
 
 	if (dir == null)
-		throw '无法创建证书处理临时目录';
+		die('无法创建证书处理临时目录');
 
 	chmod(dir, 0o700);
 
@@ -1104,10 +1104,10 @@ function temp_write(dir, name, content, mode) {
 	const path = dir + '/' + name;
 
 	if (writefile(path, content) == null)
-		throw `写入临时文件失败：${name}`;
+		die(`写入临时文件失败：${name}`);
 
 	if (mode != null && !chmod(path, mode))
-		throw `设置临时文件权限失败：${name}`;
+		die(`设置临时文件权限失败：${name}`);
 
 	return path;
 }
@@ -1264,50 +1264,50 @@ function prepare_certificates(ca_pem, cert_pem, key_pem, key_password) {
 
 	try {
 		if (type(ca_pem) != 'string')
-			throw '请提供 CA 证书（PEM）';
+			die('请提供 CA 证书（PEM）');
 
 		if (type(cert_pem) != 'string')
-			throw '请提供服务器证书链（PEM）';
+			die('请提供服务器证书链（PEM）');
 
 		if (type(key_pem) != 'string')
-			throw '请提供服务器私钥（PEM）';
+			die('请提供服务器私钥（PEM）');
 
 		if (key_password == null)
 			key_password = '';
 
 		if (type(key_password) != 'string')
-			throw '私钥密码格式无效';
+			die('私钥密码格式无效');
 
 		if (!valid_text(key_password, MAX_KEY_PASSWORD_LENGTH))
-			throw '私钥密码不能包含控制字符';
+			die('私钥密码不能包含控制字符');
 
 		if (length(key_password) > MAX_KEY_PASSWORD_LENGTH)
-			throw '私钥密码不能超过 256 字符';
+			die('私钥密码不能超过 256 字符');
 
 		ca_pem = trim(ca_pem);
 		cert_pem = trim(cert_pem);
 		key_pem = trim(key_pem);
 
 		if (length(ca_pem) == 0 || length(ca_pem) > MAX_PEM_SIZE)
-			throw 'CA 证书为空或超过 64KB';
+			die('CA 证书为空或超过 64KB');
 
 		if (length(cert_pem) == 0 || length(cert_pem) > MAX_PEM_SIZE)
-			throw '服务器证书链为空或超过 64KB';
+			die('服务器证书链为空或超过 64KB');
 
 		if (length(key_pem) == 0 || length(key_pem) > MAX_PEM_SIZE)
-			throw '服务器私钥为空或超过 64KB';
+			die('服务器私钥为空或超过 64KB');
 
 		if (index(ca_pem, '-----BEGIN CERTIFICATE-----') < 0 || index(ca_pem, 'PRIVATE KEY') >= 0)
-			throw 'CA 证书必须是只包含证书的 PEM 文件';
+			die('CA 证书必须是只包含证书的 PEM 文件');
 
 		if (index(cert_pem, '-----BEGIN CERTIFICATE-----') < 0 || index(cert_pem, 'PRIVATE KEY') >= 0)
-			throw '服务器证书链必须是只包含证书的 PEM 文件';
+			die('服务器证书链必须是只包含证书的 PEM 文件');
 
 		if (index(key_pem, 'PRIVATE KEY') < 0 || index(key_pem, 'CERTIFICATE') >= 0)
-			throw '服务器私钥必须是只包含私钥的 PEM 文件';
+			die('服务器私钥必须是只包含私钥的 PEM 文件');
 
 		if (!access(OPENSSL))
-			throw '未找到 /usr/bin/openssl，请安装 openssl-util';
+			die('未找到 /usr/bin/openssl，请安装 openssl-util');
 
 		const eap = eap_cert_config();
 
@@ -1320,12 +1320,12 @@ function prepare_certificates(ca_pem, cert_pem, key_pem, key_password) {
 		const ca_info = cert_read_info(ca_in);
 
 		if (!ca_info.valid)
-			throw 'CA 证书无法解析';
+			die('CA 证书无法解析');
 
 		const server_info = cert_read_info(chain_in);
 
 		if (!server_info.valid)
-			throw '服务器证书链无法解析';
+			die('服务器证书链无法解析');
 
 		let passin = '-passin pass:';
 
@@ -1356,7 +1356,7 @@ function prepare_certificates(ca_pem, cert_pem, key_pem, key_password) {
 		const key_pub = extract_pem_block(r.output, 'PUBLIC KEY');
 
 		if (cert_pub == null || key_pub == null || cert_pub != key_pub)
-			throw '服务器私钥与服务器证书不匹配';
+			die('服务器私钥与服务器证书不匹配');
 
 		let final_key = null;
 		let pw_expected_path = null;
@@ -1378,12 +1378,12 @@ function prepare_certificates(ca_pem, cert_pem, key_pem, key_password) {
 		}
 
 		if (final_key == null)
-			throw '读取最终私钥失败';
+			die('读取最终私钥失败');
 
 		final_key = trim(final_key);
 
 		if (index(final_key, 'PRIVATE KEY') < 0)
-			throw '最终私钥格式异常';
+			die('最终私钥格式异常');
 
 		const server_pem = cert_pem + '\n' + final_key + '\n';
 		const ca_out = ca_pem + '\n';
@@ -1488,13 +1488,13 @@ function cert_apply(args) {
 
 	try {
 		if (!ensure_dir(CERTS_DIR))
-			throw '无法创建证书目录 /etc/freeradius3/certs';
+			die('无法创建证书目录 /etc/freeradius3/certs');
 
 		if (!write_file(CA_FILE, prep.ca_pem, 0o644))
-			throw '写入 CA 证书失败';
+			die('写入 CA 证书失败');
 
 		if (!write_file(SERVER_FILE, prep.server_pem, 0o600))
-			throw '写入服务器证书与私钥失败';
+			die('写入服务器证书与私钥失败');
 
 		const chk = run_config_check();
 		const chk_out = clip_output(chk.output, CHECK_OUTPUT_LIMIT);
@@ -1543,15 +1543,15 @@ function cert_apply(args) {
 		if (snaps[0].exists || snaps[1].exists) {
 			try {
 				if (!ensure_dir(CERTS_BACKUP_DIR))
-					throw '无法创建证书备份目录';
+					die('无法创建证书备份目录');
 
 				if (snaps[0].exists &&
 				    !write_file(CERTS_BACKUP_DIR + '/ca.pem', snaps[0].content, 0o644))
-					throw '备份旧 CA 证书失败';
+					die('备份旧 CA 证书失败');
 
 				if (snaps[1].exists &&
 				    !write_file(CERTS_BACKUP_DIR + '/server.pem', snaps[1].content, 0o600))
-					throw '备份旧服务器证书失败';
+					die('备份旧服务器证书失败');
 			}
 			catch (e) {
 				push(warnings, '备份旧证书失败：' + error_message(e));
@@ -1560,7 +1560,7 @@ function cert_apply(args) {
 
 		try {
 			if (!ensure_dir(LUCI_DIR))
-				throw '无法创建目录 /etc/freeradius3/luci';
+				die('无法创建目录 /etc/freeradius3/luci');
 
 			const marker = sprintf('%J\n', {
 				ca_fingerprint: prep.ca_info.fingerprint,
@@ -1568,7 +1568,7 @@ function cert_apply(args) {
 			});
 
 			if (!write_file(CERT_MARKER, marker, 0o600))
-				throw '写入证书状态标记失败';
+				die('写入证书状态标记失败');
 		}
 		catch (e) {
 			push(warnings, '保存证书状态标记失败：' + error_message(e));
