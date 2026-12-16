@@ -61,6 +61,8 @@ CI 固定使用 OpenWrt 24.10.8 SDK，并用两种 SDK 目标分别构建验证�
 
 主包和翻译包的 `Architecture` 都是 `all`，同一个 ipk 可跨架构使用；CI 仍会为两个目标分别生成 zip 包。
 
+CI 会按依赖链编译 `freeradius3` 等运行时依赖，完整构建通常需要数十分钟；每次运行的构建日志也会作为 Actions artifact 保存。
+
 ## 安装
 
 从 GitHub Release 下载以下两种形式之一：

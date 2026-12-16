@@ -62,6 +62,14 @@ jobs:
             "ghcr.io/openwrt/sdk:${{ matrix.sdk }}" \
             /workspace/.github/scripts/build-sdk.sh
 
+      # The container writes as its buildbot user (UID 1000); the GitHub
+      # runner can read those files but not create files next to them.
+      - name: Fix artifact ownership
+        if: always()
+        shell: bash
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/artifacts"
+
       - name: Collect packages
         shell: bash
         run: |
