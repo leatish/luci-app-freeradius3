@@ -1,0 +1,45 @@
+# luci-app-freeradius3
+
+用于管理本机 FreeRADIUS 3 服务的 LuCI 网页界面插件，主要面向 802.1X（WPA-Enterprise）认证场景。
+
+> 状态：开发中（v0.1.0 骨架阶段）。目前仓库只包含软件包骨架，功能将按步骤逐步实现。
+
+## 目标环境
+
+- OpenWrt 24.10（LuCI JavaScript 视图 + rpcd/ucode 后端）
+- FreeRADIUS 3（通过 `freeradius3-default` 自动安装默认模块与演示证书）
+
+## 计划功能（v0.1）
+
+- 服务状态、启动/停止/重启、开机自启、监听地址与启动参数、配置检查与失败回滚
+- RADIUS 客户端（NAS）：增删改，生成 `client { ... }` 配置片段
+- 用户账号：增删改，`Cleartext-Password`，VLAN、Session-Timeout、Simultaneous-Use 等回复属性
+- 802.1X / 证书：上传 CA 证书、服务器证书链与私钥，查看证书信息，演示证书提示与 CA 下载
+- 在线会话与本次开机以来的流量/时长（解析 accounting detail）
+- 日志查看
+
+## 配置方式
+
+- UCI 主配置：`/etc/config/freeradius3`
+- 插件生成文件：
+  - `/etc/freeradius3/luci/clients.conf`
+  - `/etc/freeradius3/luci/users`
+- 原生配置文件只追加一行 `$INCLUDE`（`clients.conf` 与 `mods-config/files/authorize`），卸载时清理
+- 证书写入 FreeRADIUS 默认路径 `/etc/freeradius3/certs/`，替换前会备份
+
+## 构建
+
+本仓库为单个 OpenWrt 软件包。构建需要 LuCI feed（`luci.mk` 来自 LuCI feed）：
+
+```sh
+git clone https://github.com/leatish/luci-app-freeradius3.git package/luci-app-freeradius3
+./scripts/feeds update -a
+./scripts/feeds install -a
+make package/luci-app-freeradius3/compile V=s
+```
+
+GitHub Actions 自动构建与发布将在后续步骤中实现。
+
+## 许可证
+
+Apache-2.0，见 [LICENSE](LICENSE)。

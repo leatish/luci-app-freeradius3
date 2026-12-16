@@ -1,0 +1,21 @@
+# Global FreeRADIUS settings (rendered to /etc/default/radiusd)
+config radiusd 'main'
+	option ipaddr ''
+	option options ''
+
+# RADIUS client (NAS)
+# config client
+# 	option name 'my-ap'
+# 	option ipaddr '192.168.1.0/24'
+# 	option secret 'change-me'
+# 	option enabled '1'
+
+# 802.1X user
+# config user
+# 	option username 'alice'
+# 	option password 'change-me'
+# 	option enabled '1'
+# 	option vlan ''
+# 	option session_timeout ''
+# 	option simultaneous_use ''
+# 	list attributes 'Tunnel-Type = VLAN'

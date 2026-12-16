@@ -1,0 +1,13 @@
+# Build artifacts
+*.ipk
+*.apk
+*.lmo
+*.o
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
