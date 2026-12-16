@@ -2,12 +2,13 @@
 
 用于管理本机 FreeRADIUS 3 服务的 LuCI 网页界面插件，主要面向 802.1X（WPA-Enterprise）认证场景。
 
-> 状态：开发中。后端核心与 LuCI 前端（概览、客户端、用户、802.1X / 证书、在线会话、日志）已实现，包含 zh_Hans 翻译，并配置了 GitHub Actions 自动构建与发布。
+> 状态：已开发完成，暂停更新。后端核心与 LuCI 前端（概览、客户端、用户、802.1X / 证书、在线会话、日志）已实现，包含 中文 翻译。
 
 ## 目标环境
 
 - OpenWrt 24.10（LuCI JavaScript 视图 + rpcd/ucode 后端）
 - FreeRADIUS 3（通过 `freeradius3-default` 自动安装默认模块与演示证书）
+- 已在 Cudy-tr3000 路由器中成功运行并通过基本功能测试
 
 ## 功能（v0.1）
 
