@@ -5,7 +5,7 @@
 
 import { cursor } from 'uci';
 import {
-	access, chmod, glob, mkdir, mkdtemp, popen, readfile, rename, rmdir, unlink, writefile
+	access, chmod, glob, mkdir, mkdtemp, popen, readfile, rename, rmdir, stat, unlink, writefile
 } from 'fs';
 
 const CONFIG = 'freeradius3';
@@ -40,6 +40,14 @@ const CERTS_BACKUP_DIR = BACKUP_DIR + '/certs';
 const CERT_MARKER = LUCI_DIR + '/certs.managed';
 const MAX_PEM_SIZE = 65536;
 const MAX_KEY_PASSWORD_LENGTH = 256;
+const RADIUSD_CONF = RADDB + '/radiusd.conf';
+const DEFAULT_LOG_PATH = '/var/log/radius.log';
+const LOG_TAIL_LINES = 200;
+const LOG_OUTPUT_LIMIT = 65536;
+const DEFAULT_RADACCT_DIR = '/var/db/radacct';
+const MAX_DETAIL_FILES = 200;
+const MAX_DETAIL_BYTES = 2 * 1024 * 1024;
+const MIN_DETAIL_TAIL = 4096;
 
 const SERVER_PATH_VALUES = [
 	'/etc/freeradius3/certs/server.pem',
@@ -953,14 +961,12 @@ function parse_config_scalar(raw) {
 	return raw;
 }
 
-function read_eap_assignments(content) {
-	const found = {
-		private_key_password: [],
-		certificate_file: [],
-		private_key_file: [],
-		ca_file: []
-	};
+function read_active_assignments(content, keys) {
+	const found = {};
 	let lineno = 0;
+
+	for (let key in keys)
+		found[key] = [];
 
 	for (let line in split(content ?? '', '\n')) {
 		lineno++;
@@ -977,10 +983,7 @@ function read_eap_assignments(content) {
 
 		const key = trim(substr(s, 0, eq));
 
-		if (key != 'private_key_password' &&
-		    key != 'certificate_file' &&
-		    key != 'private_key_file' &&
-		    key != 'ca_file')
+		if (!in_list(keys, key))
 			continue;
 
 		push(found[key], {
@@ -990,6 +993,15 @@ function read_eap_assignments(content) {
 	}
 
 	return found;
+}
+
+function read_eap_assignments(content) {
+	return read_active_assignments(content, [
+		'private_key_password',
+		'certificate_file',
+		'private_key_file',
+		'ca_file'
+	]);
 }
 
 function eap_cert_config() {
@@ -1731,6 +1743,579 @@ function call_cert_apply(request) {
 	}
 }
 
+// --- Logs and accounting sessions ---
+
+function log_file_config() {
+	const content = readfile(RADIUSD_CONF);
+
+	if (content == null)
+		return { ok: false, error: '未找到 /etc/freeradius3/radiusd.conf' };
+
+	const found = read_active_assignments(content, ['logdir', 'destination', 'file']);
+
+	if (length(found.destination) > 1)
+		return { ok: false, error: 'radiusd.conf 中存在多个 destination 设置，无法确定日志目标' };
+
+	if (length(found.file) > 1)
+		return { ok: false, error: 'radiusd.conf 中存在多个 file 设置，无法确定日志文件' };
+
+	let destination = 'files';
+
+	if (length(found.destination) == 1) {
+		try {
+			destination = parse_config_scalar(found.destination[0].raw);
+		}
+		catch (e) {
+			return { ok: false, error: '解析日志 destination 失败：' + error_message(e) };
+		}
+	}
+
+	if (destination != 'files')
+		return {
+			ok: false,
+			destination,
+			error: `日志目标是 ${destination}，当前版本只支持读取文件日志`
+		};
+
+	let logdir = '/var/log';
+
+	if (length(found.logdir) == 1) {
+		try {
+			logdir = parse_config_scalar(found.logdir[0].raw);
+		}
+		catch (e) {
+			return { ok: false, error: '解析 logdir 失败：' + error_message(e) };
+		}
+	}
+
+	if (logdir == '' || substr(logdir, 0, 1) != '/' ||
+	    index(logdir, '${') >= 0 || index(logdir, '%{') >= 0)
+		return { ok: false, error: 'radiusd.conf 中的 logdir 不是可直接使用的绝对路径' };
+
+	if (length(found.file) == 0) {
+		return {
+			ok: true,
+			path: logdir + '/radius.log',
+			destination,
+			source: 'fallback'
+		};
+	}
+
+	let file;
+
+	try {
+		file = parse_config_scalar(found.file[0].raw);
+	}
+	catch (e) {
+		return { ok: false, error: '解析日志文件路径失败：' + error_message(e) };
+	}
+
+	if (file == '')
+		return { ok: false, error: 'radiusd.conf 中的日志文件路径为空' };
+
+	if (index(file, '${logdir}') >= 0)
+		file = replace(file, '${logdir}', logdir);
+
+	if (index(file, '${') >= 0 || index(file, '%{') >= 0)
+		return { ok: false, error: '日志文件路径中使用了当前版本无法解析的变量' };
+
+	if (substr(file, 0, 1) != '/')
+		file = logdir + '/' + file;
+
+	return {
+		ok: true,
+		path: file,
+		destination,
+		source: 'config'
+	};
+}
+
+function get_log() {
+	const cfg = log_file_config();
+
+	if (!cfg.ok)
+		return failure(cfg.error);
+
+	const exists = access(cfg.path) == true;
+
+	if (!exists) {
+		return {
+			ok: true,
+			path: cfg.path,
+			destination: cfg.destination,
+			source: cfg.source,
+			exists: false,
+			content: '',
+			lines: LOG_TAIL_LINES,
+			truncated: false
+		};
+	}
+
+	const r = run_cmd(`tail -n ${LOG_TAIL_LINES} ${shellquote(cfg.path)} 2>&1`);
+
+	if (r.rc != 0) {
+		const detail = trim(clip_output(r.output, 1024).text);
+
+		return failure(detail == '' ? '读取日志文件失败' : `读取日志文件失败：${detail}`);
+	}
+
+	const out = clip_output(r.output, LOG_OUTPUT_LIMIT);
+
+	return {
+		ok: true,
+		path: cfg.path,
+		destination: cfg.destination,
+		source: cfg.source,
+		exists: true,
+		content: out.text,
+		lines: LOG_TAIL_LINES,
+		truncated: out.truncated
+	};
+}
+
+function to_uint(value) {
+	value = trim(to_string(value));
+
+	if (match(value, UINT_RE) == null)
+		return 0;
+
+	return int(value);
+}
+
+function parse_detail_value(value) {
+	value = trim(to_string(value));
+
+	if (length(value) >= 2) {
+		const first = substr(value, 0, 1);
+		const last = substr(value, length(value) - 1, 1);
+
+		if ((first == '"' && last == '"') || (first == "'" && last == "'"))
+			value = substr(value, 1, length(value) - 2);
+	}
+
+	return value;
+}
+
+function drop_first_detail_record(content) {
+	const lines = split(content ?? '', '\n');
+	let i = 0;
+
+	while (i < length(lines) && trim(lines[i]) != '')
+		i++;
+
+	if (i >= length(lines))
+		return '';
+
+	i++;
+
+	const out = [];
+
+	for (; i < length(lines); i++)
+		push(out, lines[i]);
+
+	return join('\n', out);
+}
+
+function detail_octets(fields, base) {
+	let value = to_uint(fields[base + '-Octets'] ?? '');
+
+	if (fields[base + '-Gigawords'] != null)
+		value += to_uint(fields[base + '-Gigawords']) * 4294967296;
+
+	return value;
+}
+
+function new_detail_session(key) {
+	return {
+		key,
+		user: '',
+		nas: '',
+		nas_id: '',
+		mac: '',
+		ip: '',
+		session_id: '',
+		unique_id: '',
+		started_at: null,
+		last_update: '',
+		active: false,
+		input: 0,
+		output: 0,
+		session_time: 0
+	};
+}
+
+function apply_detail_record(state, rec) {
+	const f = rec.fields;
+
+	if (length(keys(f)) == 0)
+		return;
+
+	const status = lc(trim(f['Acct-Status-Type'] ?? ''));
+
+	if (status != 'start' && status != 'interim-update' && status != 'stop')
+		return;
+
+	const user = f['User-Name'] ?? '';
+	const nas = f['NAS-IP-Address'] ?? f['NAS-IPv6-Address'] ?? f['Packet-Src-IP-Address'] ?? '';
+	const session_id = f['Acct-Session-Id'] ?? '';
+	const unique_id = f['Acct-Unique-Session-Id'] ?? '';
+	const timestamp = rec.timestamp ?? '';
+
+	let key;
+
+	if (unique_id != '')
+		key = 'u:' + unique_id;
+	else if (session_id != '')
+		key = 's:' + nas + '|' + session_id;
+	else
+		key = 'f:' + user + '|' + (f['Calling-Station-Id'] ?? '') + '|' + timestamp;
+
+	let s = state.sessions[key];
+	const is_new = (s == null);
+	const was_active = (s != null && s.active);
+
+	if (status == 'start') {
+		if (!is_new && was_active)
+			return;
+
+		s = new_detail_session(key);
+		s.started_at = timestamp;
+		state.sessions[key] = s;
+	}
+	else if (status == 'interim-update') {
+		if (!is_new && !was_active)
+			return;
+
+		if (is_new) {
+			s = new_detail_session(key);
+			state.sessions[key] = s;
+		}
+	}
+	else {
+		if (is_new) {
+			s = new_detail_session(key);
+			state.sessions[key] = s;
+		}
+	}
+
+	if (user != '')
+		s.user = user;
+
+	if (nas != '')
+		s.nas = nas;
+
+	if (f['NAS-Identifier'] != null)
+		s.nas_id = f['NAS-Identifier'];
+
+	if (f['Calling-Station-Id'] != null)
+		s.mac = f['Calling-Station-Id'];
+
+	if (f['Framed-IP-Address'] != null)
+		s.ip = f['Framed-IP-Address'];
+
+	if (session_id != '')
+		s.session_id = session_id;
+
+	if (unique_id != '')
+		s.unique_id = unique_id;
+
+	if (f['Acct-Input-Octets'] != null || f['Acct-Input-Gigawords'] != null)
+		s.input = detail_octets(f, 'Acct-Input');
+
+	if (f['Acct-Output-Octets'] != null || f['Acct-Output-Gigawords'] != null)
+		s.output = detail_octets(f, 'Acct-Output');
+
+	if (f['Acct-Session-Time'] != null)
+		s.session_time = to_uint(f['Acct-Session-Time']);
+
+	s.last_update = timestamp;
+	s.active = (status != 'stop');
+}
+
+function parse_detail_content(content, state) {
+	let rec = null;
+
+	for (let raw in split(content ?? '', '\n')) {
+		if (trim(raw) == '') {
+			if (rec != null) {
+				apply_detail_record(state, rec);
+				rec = null;
+			}
+
+			continue;
+		}
+
+		const eq = index(raw, '=');
+
+		if (eq < 0) {
+			// A new header discards any record that was not terminated by a blank line.
+			rec = {
+				timestamp: trim(raw),
+				fields: {}
+			};
+			continue;
+		}
+
+		if (rec == null)
+			continue;
+
+		const key = trim(substr(raw, 0, eq));
+		const value = trim(substr(raw, eq + 1));
+
+		if (key != '')
+			rec.fields[key] = parse_detail_value(value);
+	}
+
+	// A record without a trailing blank line is a truncated record and is ignored.
+}
+
+function radacct_dir() {
+	try {
+		const content = readfile(RADIUSD_CONF);
+
+		if (content != null) {
+			const found = read_active_assignments(content, ['radacctdir']);
+
+			if (length(found.radacctdir) == 1) {
+				const dir = parse_config_scalar(found.radacctdir[0].raw);
+
+				if (dir != '' && substr(dir, 0, 1) == '/' &&
+				    index(dir, '${') < 0 && index(dir, '%{') < 0)
+					return dir;
+			}
+		}
+	}
+	catch (e) {
+	}
+
+	return DEFAULT_RADACCT_DIR;
+}
+
+function read_detail_chunk(f) {
+	if (!f.tail) {
+		const content = readfile(f.path);
+
+		return (content == null) ? null : content;
+	}
+
+	const r = run_cmd(`tail -c ${f.bytes} ${shellquote(f.path)} 2>/dev/null`);
+
+	if (r.rc != 0)
+		return null;
+
+	return drop_first_detail_record(r.output);
+}
+
+function get_sessions() {
+	const dir = radacct_dir();
+	let files = [];
+
+	for (let pattern in [dir + '/*/detail-*', dir + '/detail-*']) {
+		for (let p in (glob(pattern) ?? [])) {
+			const st = stat(p);
+
+			if (st?.type == 'file')
+				push(files, {
+					path: p,
+					size: st.size ?? 0,
+					mtime: st.mtime ?? 0
+				});
+		}
+	}
+
+	const files_total = length(files);
+
+	if (files_total == 0) {
+		return {
+			ok: true,
+			dir,
+			files: {
+				total: 0,
+				read: 0,
+				failed: 0,
+				bytes: 0,
+				truncated: false
+			},
+			truncated: false,
+			online: [],
+			users: []
+		};
+	}
+
+	files = sort(files, (a, b) => a.mtime - b.mtime);
+
+	let work = files;
+
+	if (files_total > MAX_DETAIL_FILES) {
+		work = [];
+
+		for (let i = files_total - MAX_DETAIL_FILES; i < files_total; i++)
+			push(work, files[i]);
+	}
+
+	let truncated = (files_total > length(work));
+	const selected = [];
+	let remaining = MAX_DETAIL_BYTES;
+
+	for (let i = length(work) - 1; i >= 0; i--) {
+		const f = work[i];
+
+		if (remaining <= 0) {
+			truncated = true;
+			break;
+		}
+
+		if (f.size <= remaining) {
+			push(selected, {
+				path: f.path,
+				size: f.size,
+				bytes: f.size,
+				mtime: f.mtime,
+				tail: false
+			});
+			remaining -= f.size;
+		}
+		else if (remaining >= MIN_DETAIL_TAIL) {
+			push(selected, {
+				path: f.path,
+				size: f.size,
+				bytes: remaining,
+				mtime: f.mtime,
+				tail: true
+			});
+			remaining = 0;
+			truncated = true;
+		}
+		else {
+			truncated = true;
+			break;
+		}
+	}
+
+	const ordered = [];
+
+	for (let i = length(selected) - 1; i >= 0; i--)
+		push(ordered, selected[i]);
+
+	const state = { sessions: {} };
+	let read_ok = 0;
+	let read_fail = 0;
+	let bytes_read = 0;
+
+	for (let f in ordered) {
+		const content = read_detail_chunk(f);
+
+		if (content == null) {
+			read_fail++;
+			continue;
+		}
+
+		parse_detail_content(content, state);
+		read_ok++;
+		bytes_read += f.bytes;
+	}
+
+	let online = [];
+	const user_map = {};
+
+	for (let key in state.sessions) {
+		const s = state.sessions[key];
+		const user = (s.user != '') ? s.user : '(未知用户)';
+		const user_key = 'u:' + user;
+		let agg = user_map[user_key];
+
+		if (agg == null) {
+			agg = {
+				user,
+				sessions: 0,
+				active_sessions: 0,
+				input_octets: 0,
+				output_octets: 0,
+				session_time: 0
+			};
+			user_map[user_key] = agg;
+		}
+
+		agg.sessions++;
+		agg.input_octets += s.input;
+		agg.output_octets += s.output;
+		agg.session_time += s.session_time;
+
+		if (s.active)
+			agg.active_sessions++;
+
+		if (s.active) {
+			push(online, {
+				user,
+				nas: s.nas,
+				nas_id: s.nas_id,
+				mac: s.mac,
+				ip: s.ip,
+				session_id: s.session_id,
+				started_at: s.started_at,
+				last_update: s.last_update,
+				session_time: s.session_time,
+				input_octets: s.input,
+				output_octets: s.output
+			});
+		}
+	}
+
+	let users = [];
+
+	for (let key in user_map)
+		push(users, user_map[key]);
+
+	const by_user = (a, b) => {
+		const ua = lc(a.user ?? '');
+		const ub = lc(b.user ?? '');
+
+		if (ua < ub)
+			return -1;
+
+		if (ua > ub)
+			return 1;
+
+		return 0;
+	};
+
+	online = sort(online, by_user);
+	users = sort(users, by_user);
+
+	return {
+		ok: true,
+		dir,
+		files: {
+			total: files_total,
+			read: read_ok,
+			failed: read_fail,
+			bytes: bytes_read,
+			truncated
+		},
+		truncated,
+		online,
+		users
+	};
+}
+
+function call_log() {
+	try {
+		return get_log();
+	}
+	catch (e) {
+		return failure(e);
+	}
+}
+
+function call_sessions() {
+	try {
+		return get_sessions();
+	}
+	catch (e) {
+		return failure(e);
+	}
+}
+
 function call_status() {
 	try {
 		return get_status();
@@ -1795,6 +2380,12 @@ const methods = {
 			key_password: 'key_password'
 		},
 		call: call_cert_apply
+	},
+	log: {
+		call: call_log
+	},
+	sessions: {
+		call: call_sessions
 	}
 };
 

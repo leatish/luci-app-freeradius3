@@ -2,7 +2,7 @@
 
 用于管理本机 FreeRADIUS 3 服务的 LuCI 网页界面插件，主要面向 802.1X（WPA-Enterprise）认证场景。
 
-> 状态：开发中。后端核心（配置渲染、include 维护、配置检查与回滚、服务控制、证书管理）已实现；LuCI 页面、会话/日志接口、GitHub Actions 尚未实现。
+> 状态：开发中。后端核心（配置渲染、include 维护、配置检查与回滚、服务控制、证书管理、日志与在线会话/流量）已实现；LuCI 页面与 GitHub Actions 尚未实现。
 
 ## 目标环境
 
@@ -27,6 +27,10 @@
 - 原生配置文件只插入一行 `$INCLUDE` 和一行管理标记（`clients.conf` 与 `mods-config/files/authorize`），每次应用和开机都会检查
 - 证书写入 FreeRADIUS 默认路径 `/etc/freeradius3/certs/`，替换前会备份
 - 证书上传：CA 写入 `certs/ca.pem`；服务器证书链与私钥合并写入 `certs/server.pem`。私钥先用你输入的密码解密校验，再按原厂 eap 配置中的 `private_key_password` 重新加密；不保存你的私钥密码，也不修改 eap 配置
+
+## 说明
+
+- 原厂默认配置没有启用会话数据库（`session` 段中的 `radutmp` 是注释掉的），因此 v0.1 界面暂不提供 `Simultaneous-Use` 快捷项；如自行启用 radutmp 或 SQL 会话库，可手工在 UCI 中设置 `simultaneous_use`，后端仍会生成对应的检查项。
 
 ## 构建
 

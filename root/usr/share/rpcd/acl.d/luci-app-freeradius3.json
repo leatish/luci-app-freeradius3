@@ -3,7 +3,7 @@
 		"description": "Grant access to the FreeRADIUS3 management backend",
 		"read": {
 			"ubus": {
-				"luci.freeradius3": [ "status", "check", "cert_status", "cert_ca" ]
+				"luci.freeradius3": [ "status", "check", "cert_status", "cert_ca", "log", "sessions" ]
 			},
 			"uci": [ "freeradius3" ]
 		},
