@@ -36,7 +36,7 @@
 - 页面中的“保存并应用”会先把表单提交到 UCI，再调用后端校验和应用；后端校验失败时，本次已保存的 UCI 修改会保留以便修正，正在运行的 `radiusd` 继续使用上一次成功应用的配置。
 - 原厂默认配置没有启用会话数据库（`session` 段中的 `radutmp` 是注释掉的），因此当前界面暂不提供 `Simultaneous-Use` 快捷项；如自行启用 radutmp 或 SQL 会话库，可手工在 UCI 中设置 `simultaneous_use`，后端仍会生成对应的检查项。
 - 在线会话页每 15 秒自动刷新；移动端顶部标签、操作按钮会自动换行，会话表格支持横向滚动。
-- 在线会话的“最后更新、时长、上传、下载”来自 AP 上报的 accounting 记录；如果 AP 没有发送计费中间更新（Accounting Interim-Update），这些值会停留在开始记录。请在 AP 的无线 802.1X/计费设置里设置计费更新间隔（例如 60 秒，或在 `/etc/config/wireless` 的 `wifi-iface` 中设置 `option acct_interim_interval '60'`）。
+- 在线会话的“最后更新、时长、上传、下载”来自 AP 上报的 accounting 记录；如果 AP 没有发送计费中间更新（Accounting Interim-Update），这些值会停留在开始记录。请在 AP 的无线 `wifi-iface` 中设置 `option acct_interval '60'`（OpenWrt 会把它写成 hostapd 的 `radius_acct_interim_interval=60`；注意 UCI 选项名是 `acct_interval`，不是 `acct_interim_interval`），然后执行 `wifi reload`。可用 `grep -R radius_acct_interim_interval /var/run/hostapd*` 确认生成结果。
 - 已知限制：卸载清理尚未实现，卸载后可能残留 `/etc/freeradius3/luci/` 下的生成文件和原厂配置中的 `$INCLUDE` 行。
 
 ## 构建
