@@ -1,0 +1,79 @@
+/*
+ * Mobile layout fixes for the Radius pages.
+ *
+ * Argon 2.4.x turns the page tab menu into a horizontal scroller and
+ * switches tables to a flex/card layout below 1152px. The sessions page
+ * needs a real scrollable table, and the page tabs / action buttons
+ * should wrap instead of being clipped.
+ */
+
+[data-page^="admin-network-radius"] .cbi-tabmenu {
+	display: flex !important;
+	flex-wrap: wrap !important;
+	white-space: normal !important;
+	overflow-x: visible !important;
+	overflow-y: visible !important;
+	height: auto !important;
+}
+
+[data-page^="admin-network-radius"] .cbi-tabmenu > li {
+	float: none !important;
+	flex: 0 0 auto !important;
+}
+
+[data-page^="admin-network-radius"] .button-row {
+	flex-wrap: wrap !important;
+	justify-content: flex-start !important;
+}
+
+[data-page^="admin-network-radius"] .button-row > .btn {
+	flex: 0 0 auto !important;
+}
+
+[data-page^="admin-network-radius"] .cbi-page-actions {
+	flex-wrap: wrap !important;
+	justify-content: flex-start !important;
+}
+
+[data-page^="admin-network-radius"] .cbi-page-actions > * {
+	flex: 0 0 auto !important;
+}
+
+[data-page^="admin-network-radius"] .fr3-table-wrap {
+	width: 100%;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+[data-page^="admin-network-radius"] .fr3-table-wrap > table.fr3-table {
+	display: table !important;
+	width: max-content !important;
+	min-width: 100% !important;
+	border-collapse: collapse;
+}
+
+[data-page^="admin-network-radius"] .fr3-table-wrap > table.fr3-table > tr,
+[data-page^="admin-network-radius"] .fr3-table-wrap > table.fr3-table > tbody > tr,
+[data-page^="admin-network-radius"] .fr3-table-wrap > table.fr3-table > thead > tr {
+	display: table-row !important;
+}
+
+[data-page^="admin-network-radius"] .fr3-table-wrap > table.fr3-table > tbody,
+[data-page^="admin-network-radius"] .fr3-table-wrap > table.fr3-table > thead {
+	display: table-row-group !important;
+}
+
+[data-page^="admin-network-radius"] .fr3-table-wrap > table.fr3-table > tr.table-titles,
+[data-page^="admin-network-radius"] .fr3-table-wrap > table.fr3-table > tbody > tr.table-titles,
+[data-page^="admin-network-radius"] .fr3-table-wrap > table.fr3-table > thead > tr.table-titles {
+	display: table-row !important;
+}
+
+[data-page^="admin-network-radius"] .fr3-table-wrap > table.fr3-table th,
+[data-page^="admin-network-radius"] .fr3-table-wrap > table.fr3-table td {
+	display: table-cell !important;
+	width: auto !important;
+	flex: none !important;
+	white-space: nowrap !important;
+	vertical-align: top !important;
+}

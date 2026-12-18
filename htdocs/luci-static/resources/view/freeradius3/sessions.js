@@ -14,6 +14,9 @@ return view.extend({
 	render: function(data) {
 		const view = this;
 		const contentEl = E('div');
+		const REFRESH_INTERVAL = 15000;
+		let refreshTimer = null;
+		let refreshing = false;
 
 		function fetchData() {
 			return fr3.sessionData().catch(function(err) {
@@ -21,10 +24,39 @@ return view.extend({
 			});
 		}
 
-		function handleRefresh(ev) {
+		function refreshData() {
+			if (refreshing)
+				return Promise.resolve();
+
+			refreshing = true;
+
 			return fetchData().then(function(res) {
 				replaceContent(res);
+			}).then(function() {
+				refreshing = false;
+			}, function() {
+				refreshing = false;
 			});
+		}
+
+		function handleRefresh(ev) {
+			return refreshData();
+		}
+
+		function refreshTick() {
+			if (!contentEl.isConnected) {
+				if (refreshTimer != null) {
+					clearInterval(refreshTimer);
+					refreshTimer = null;
+				}
+
+				return;
+			}
+
+			if (document.hidden || refreshing)
+				return;
+
+			refreshData();
 		}
 
 		function replaceContent(res) {
@@ -67,6 +99,8 @@ return view.extend({
 				_('Traffic and duration are taken from the newest accounting record of each session. Data is stored in memory and resets after a reboot.')));
 			summary.push(E('div', { 'class': 'cbi-section-descr' },
 				_('Upload and download are based on Acct-Input-Octets and Acct-Output-Octets reported by the NAS.')));
+			summary.push(E('div', { 'class': 'cbi-section-descr' },
+				_('If the AP does not send interim accounting updates, last update, duration and traffic stay at the start record. Set the accounting interim interval on the AP.')));
 
 			if (res.truncated || files.truncated) {
 				summary.push(E('div', { 'class': 'alert-message warning' }, [
@@ -128,8 +162,8 @@ return view.extend({
 
 				sections.push(E('div', { 'class': 'cbi-section' }, [
 					E('h3', _('Active sessions')),
-					E('div', { 'style': 'overflow-x: auto;' }, [
-						E('table', { 'class': 'table' }, rows)
+					E('div', { 'class': 'fr3-table-wrap' }, [
+						E('table', { 'class': 'table fr3-table' }, rows)
 					])
 				]));
 			}
@@ -165,8 +199,8 @@ return view.extend({
 
 				sections.push(E('div', { 'class': 'cbi-section' }, [
 					E('h3', _('Traffic by user')),
-					E('div', { 'style': 'overflow-x: auto;' }, [
-						E('table', { 'class': 'table' }, rows)
+					E('div', { 'class': 'fr3-table-wrap' }, [
+						E('table', { 'class': 'table fr3-table' }, rows)
 					])
 				]));
 			}
@@ -177,13 +211,20 @@ return view.extend({
 		replaceContent(data);
 		fr3.schedulePendingMessages();
 
+		if (refreshTimer != null)
+			clearInterval(refreshTimer);
+
+		refreshTimer = setInterval(refreshTick, REFRESH_INTERVAL);
+
 		return E('div', {}, [
 			E('h2', _('Online Sessions')),
 			E('div', { 'class': 'button-row' }, [
 				E('button', {
 					'class': 'btn cbi-button',
 					'click': ui.createHandlerFn(view, handleRefresh)
-				}, [ _('Refresh') ])
+				}, [ _('Refresh') ]),
+				E('span', { 'class': 'cbi-section-descr', 'style': 'margin: 0;' },
+					_('Auto-refreshes every 15 seconds.'))
 			]),
 			contentEl
 		]);

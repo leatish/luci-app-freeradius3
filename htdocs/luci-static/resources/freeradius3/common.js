@@ -8,6 +8,8 @@
 const PENDING_ERROR_KEY = 'freeradius3.pending.error';
 const PENDING_SUCCESS_KEY = 'freeradius3.pending.success';
 
+ui.addCSS('/luci-static/resources/freeradius3/mobile.css');
+
 const callStatus = rpc.declare({
 	object: 'luci.freeradius3',
 	method: 'status',

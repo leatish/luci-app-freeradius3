@@ -2,7 +2,7 @@
 
 用于管理本机 FreeRADIUS 3 服务的 LuCI 网页界面插件，主要面向 802.1X（WPA-Enterprise）认证场景。
 
-> 状态：已开发完成，暂停更新。后端核心与 LuCI 前端（概览、客户端、用户、802.1X / 证书、在线会话、日志）已实现，包含 中文 翻译。
+> 状态：v0.2.0（已开发完成，暂停更新）。后端核心与 LuCI 前端（概览、客户端、用户、802.1X / 证书、在线会话、日志）已实现，已在 Cudy TR3000 路由器中成功运行并通过基本功能测试；包含 zh_Hans 翻译，并配置了 GitHub Actions 自动构建与发布。
 
 ## 目标环境
 
@@ -10,13 +10,13 @@
 - FreeRADIUS 3（通过 `freeradius3-default` 自动安装默认模块与演示证书）
 - 已在 Cudy-tr3000 路由器中成功运行并通过基本功能测试
 
-## 功能（v0.1）
+## 功能（v0.2）
 
 - 服务状态、启动/停止/重启、开机自启、监听地址与启动参数、配置检查与失败回滚
 - RADIUS 客户端（NAS）：增删改，生成 `client { ... }` 配置片段
-- 用户账号：增删改，`Cleartext-Password`，VLAN、Session-Timeout 等回复属性（v0.1 界面不提供 Simultaneous-Use 快捷项）
+- 用户账号：增删改，`Cleartext-Password`，VLAN、Session-Timeout 等回复属性（当前界面不提供 Simultaneous-Use 快捷项）
 - 802.1X / 证书：上传 CA 证书、服务器证书链与私钥，查看证书信息，演示证书提示与 CA 下载
-- 在线会话与本次开机以来的流量/时长（解析 accounting detail）
+- 在线会话与本次开机以来的流量/时长（解析 accounting detail；支持每 15 秒自动刷新和移动端横向滚动）
 - 日志查看
 
 ## 配置方式
@@ -34,7 +34,10 @@
 - LuCI 菜单位于 网络 → Radius，包含 概览、客户端、用户、802.1X / 证书、在线会话、日志 6 个页面。
 - 界面源字符串为英文；中文界面需要同时安装 `luci-i18n-freeradius3-zh-cn` 翻译包；标准 LuCI 按钮的中文由系统的基础中文语言包提供。
 - 页面中的“保存并应用”会先把表单提交到 UCI，再调用后端校验和应用；后端校验失败时，本次已保存的 UCI 修改会保留以便修正，正在运行的 `radiusd` 继续使用上一次成功应用的配置。
-- 原厂默认配置没有启用会话数据库（`session` 段中的 `radutmp` 是注释掉的），因此 v0.1 界面暂不提供 `Simultaneous-Use` 快捷项；如自行启用 radutmp 或 SQL 会话库，可手工在 UCI 中设置 `simultaneous_use`，后端仍会生成对应的检查项。
+- 原厂默认配置没有启用会话数据库（`session` 段中的 `radutmp` 是注释掉的），因此当前界面暂不提供 `Simultaneous-Use` 快捷项；如自行启用 radutmp 或 SQL 会话库，可手工在 UCI 中设置 `simultaneous_use`，后端仍会生成对应的检查项。
+- 在线会话页每 15 秒自动刷新；移动端顶部标签、操作按钮会自动换行，会话表格支持横向滚动。
+- 在线会话的“最后更新、时长、上传、下载”来自 AP 上报的 accounting 记录；如果 AP 没有发送计费中间更新（Accounting Interim-Update），这些值会停留在开始记录。请在 AP 的无线 802.1X/计费设置里设置计费更新间隔（例如 60 秒，或在 `/etc/config/wireless` 的 `wifi-iface` 中设置 `option acct_interim_interval '60'`）。
+- 已知限制：卸载清理尚未实现，卸载后可能残留 `/etc/freeradius3/luci/` 下的生成文件和原厂配置中的 `$INCLUDE` 行。
 
 ## 构建
 
@@ -52,7 +55,7 @@ make package/luci-app-freeradius3/compile V=s
 GitHub Actions 在以下情况运行：
 
 - 推送到 `main`
-- 推送 `v*` 标签（标签必须与 `PKG_VERSION` 对应，例如 `v0.1.0`，此时额外创建 GitHub Release）
+- 推送 `v*` 标签（标签必须与 `PKG_VERSION` 对应，例如 `v0.2.0`，此时额外创建 GitHub Release）
 - 手动触发（Actions → Build packages → Run workflow）
 
 CI 固定使用 OpenWrt 24.10.8 SDK，并用两种 SDK 目标分别构建验证：

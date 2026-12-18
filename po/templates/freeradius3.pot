@@ -744,3 +744,11 @@ msgstr ""
 #: htdocs/luci-static/resources/view/freeradius3/certs.js:152
 msgid "Yes"
 msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:227
+msgid "Auto-refreshes every 15 seconds."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions.js:103
+msgid "If the AP does not send interim accounting updates, last update, duration and traffic stay at the start record. Set the accounting interim interval on the AP."
+msgstr ""
