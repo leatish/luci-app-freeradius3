@@ -16,7 +16,7 @@
 		"order": 10,
 		"action": {
 			"type": "view",
-			"path": "freeradius3/overview"
+			"path": "freeradius3/overview-v021"
 		},
 		"depends": {
 			"acl": [ "luci-app-freeradius3" ]
@@ -28,7 +28,7 @@
 		"order": 20,
 		"action": {
 			"type": "view",
-			"path": "freeradius3/clients"
+			"path": "freeradius3/clients-v021"
 		},
 		"depends": {
 			"acl": [ "luci-app-freeradius3" ]
@@ -40,7 +40,7 @@
 		"order": 30,
 		"action": {
 			"type": "view",
-			"path": "freeradius3/users"
+			"path": "freeradius3/users-v021"
 		},
 		"depends": {
 			"acl": [ "luci-app-freeradius3" ]
@@ -52,7 +52,7 @@
 		"order": 40,
 		"action": {
 			"type": "view",
-			"path": "freeradius3/certs"
+			"path": "freeradius3/certs-v021"
 		},
 		"depends": {
 			"acl": [ "luci-app-freeradius3" ]
@@ -64,7 +64,7 @@
 		"order": 50,
 		"action": {
 			"type": "view",
-			"path": "freeradius3/sessions"
+			"path": "freeradius3/sessions-v021"
 		},
 		"depends": {
 			"acl": [ "luci-app-freeradius3" ]
@@ -76,7 +76,7 @@
 		"order": 60,
 		"action": {
 			"type": "view",
-			"path": "freeradius3/logs"
+			"path": "freeradius3/logs-v021"
 		},
 		"depends": {
 			"acl": [ "luci-app-freeradius3" ]

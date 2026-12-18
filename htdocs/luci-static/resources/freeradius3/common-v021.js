@@ -8,7 +8,20 @@
 const PENDING_ERROR_KEY = 'freeradius3.pending.error';
 const PENDING_SUCCESS_KEY = 'freeradius3.pending.success';
 
-ui.addCSS('/luci-static/resources/freeradius3/mobile.css');
+(function() {
+	if (typeof document === 'undefined' || !document.head)
+		return;
+
+	if (document.querySelector('link[data-fr3-mobile-css]'))
+		return;
+
+	const link = document.createElement('link');
+
+	link.rel = 'stylesheet';
+	link.href = '/luci-static/resources/freeradius3/mobile.css?v=0.2.1';
+	link.setAttribute('data-fr3-mobile-css', '1');
+	document.head.appendChild(link);
+})();
 
 const callStatus = rpc.declare({
 	object: 'luci.freeradius3',

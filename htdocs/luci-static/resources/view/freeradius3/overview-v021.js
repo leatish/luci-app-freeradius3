@@ -4,7 +4,7 @@
 'require form';
 'require uci';
 'require ui';
-'require freeradius3.common as fr3';
+'require freeradius3.common-v021 as fr3';
 
 return view.extend({
 	load: function() {

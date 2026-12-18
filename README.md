@@ -2,7 +2,7 @@
 
 用于管理本机 FreeRADIUS 3 服务的 LuCI 网页界面插件，主要面向 802.1X（WPA-Enterprise）认证场景。
 
-> 状态：v0.2.0（已开发完成，暂停更新）。后端核心与 LuCI 前端（概览、客户端、用户、802.1X / 证书、在线会话、日志）已实现，已在 Cudy TR3000 路由器中成功运行并通过基本功能测试；包含 zh_Hans 翻译，并配置了 GitHub Actions 自动构建与发布。
+> 状态：v0.2.1（已开发完成，暂停更新）。后端核心与 LuCI 前端（概览、客户端、用户、802.1X / 证书、在线会话、日志）已实现，已在 Cudy TR3000 路由器中成功运行并通过基本功能测试；包含 zh_Hans 翻译，并配置了 GitHub Actions 自动构建与发布。
 
 ## 目标环境
 
@@ -10,7 +10,7 @@
 - FreeRADIUS 3（通过 `freeradius3-default` 自动安装默认模块与演示证书）
 - 已在 Cudy-tr3000 路由器中成功运行并通过基本功能测试
 
-## 功能（v0.2）
+## 功能（v0.2.1）
 
 - 服务状态、启动/停止/重启、开机自启、监听地址与启动参数、配置检查与失败回滚
 - RADIUS 客户端（NAS）：增删改，生成 `client { ... }` 配置片段
@@ -55,7 +55,7 @@ make package/luci-app-freeradius3/compile V=s
 GitHub Actions 在以下情况运行：
 
 - 推送到 `main`
-- 推送 `v*` 标签（标签必须与 `PKG_VERSION` 对应，例如 `v0.2.0`，此时额外创建 GitHub Release）
+- 推送 `v*` 标签（标签必须与 `PKG_VERSION` 对应，例如 `v0.2.1`，此时额外创建 GitHub Release）
 - 手动触发（Actions → Build packages → Run workflow）
 
 CI 固定使用 OpenWrt 24.10.8 SDK，并用两种 SDK 目标分别构建验证：
