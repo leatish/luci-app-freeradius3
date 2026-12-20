@@ -5,15 +5,16 @@
 # even if a freeradius3 package upgrade replaced the stock files.
 
 START=49
+USE_PROCD=1
 
 ensure_includes() {
 	/usr/share/freeradius3-luci/ensure-includes.sh
 }
 
-boot() {
+start_service() {
 	ensure_includes
-}
-
-start() {
-	ensure_includes
+	procd_open_instance
+	procd_set_param command /bin/sh -c 'while true; do ubus call luci.freeradius3 sessions >/dev/null 2>&1; sleep 15; done'
+	procd_set_param respawn
+	procd_close_instance
 }

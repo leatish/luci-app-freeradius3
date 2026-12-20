@@ -2,7 +2,7 @@
 
 include $(TOPDIR)/rules.mk
 
-PKG_VERSION:=0.4.0
+PKG_VERSION:=0.4.1
 PKG_RELEASE:=1
 
 LUCI_TITLE:=LuCI support for FreeRADIUS3
@@ -33,6 +33,7 @@ endef
 define Package/luci-app-freeradius3/postrm
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] || {
+	[ -x /etc/init.d/freeradius3-luci ] && /etc/init.d/freeradius3-luci stop 2>/dev/null
 	/etc/init.d/freeradius3-luci disable 2>/dev/null
 	rm -f /etc/rc.d/S49freeradius3-luci /etc/rc.d/K49freeradius3-luci
 	rm -f /tmp/luci-indexcache.*

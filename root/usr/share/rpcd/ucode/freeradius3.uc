@@ -2614,8 +2614,35 @@ function make_journal_event(state, changes) {
 	};
 }
 
-function get_sessions() {
-	const settings = session_settings();
+function acquire_session_lock(dir) {
+	const path = dir + '/.sessions.lock';
+
+	for (let i = 0; i < 40; i++) {
+		if (!access(path)) {
+			if (mkdir(path, 0o700) != null)
+				return path;
+		}
+		else {
+			const st = stat(path);
+
+			if (st != null && (st.mtime ?? 0) < time() - 60) {
+				try {
+					rmdir(path);
+				}
+				catch (e) {
+				}
+
+				continue;
+			}
+		}
+
+		run_cmd('sleep 1');
+	}
+
+	return null;
+}
+
+function get_sessions_locked(settings) {
 	const listing = list_detail_files();
 	const dir = listing.dir;
 	const files = listing.files;
@@ -2876,8 +2903,33 @@ function get_sessions() {
 	};
 }
 
-function clear_sessions() {
+function get_sessions() {
 	const settings = session_settings();
+
+	if (!ensure_dir(settings.state_dir))
+		die(`无法创建计费统计目录：${settings.state_dir}`);
+
+	const lock = acquire_session_lock(settings.state_dir);
+
+	if (lock == null)
+		die('计费统计正在处理中，请稍后重试');
+
+	let result;
+
+	try {
+		result = get_sessions_locked(settings);
+	}
+	catch (e) {
+		rmdir(lock);
+		die(error_message(e));
+	}
+
+	rmdir(lock);
+
+	return result;
+}
+
+function clear_sessions_locked(settings) {
 	const listing = list_detail_files();
 	const state = new_session_state();
 
@@ -2902,6 +2954,32 @@ function clear_sessions() {
 		users: [],
 		mac_days: {}
 	};
+}
+
+function clear_sessions() {
+	const settings = session_settings();
+
+	if (!ensure_dir(settings.state_dir))
+		die(`无法创建计费统计目录：${settings.state_dir}`);
+
+	const lock = acquire_session_lock(settings.state_dir);
+
+	if (lock == null)
+		die('计费统计正在处理中，请稍后重试');
+
+	let result;
+
+	try {
+		result = clear_sessions_locked(settings);
+	}
+	catch (e) {
+		rmdir(lock);
+		die(error_message(e));
+	}
+
+	rmdir(lock);
+
+	return result;
 }
 
 function call_log() {

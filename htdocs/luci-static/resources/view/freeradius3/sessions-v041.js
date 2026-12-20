@@ -2,7 +2,7 @@
 
 'require view';
 'require ui';
-'require freeradius3.common-v040 as fr3';
+'require freeradius3.common-v041 as fr3';
 
 return view.extend({
 	load: function() {
@@ -147,6 +147,9 @@ return view.extend({
 
 			summary.push(E('div', { 'class': 'cbi-section-descr' },
 				_('History retention: %s days').format(res.history_days ?? 0)));
+
+			summary.push(E('div', { 'class': 'cbi-section-descr' },
+				_('Background statistics processing: every 15 seconds')));
 
 			if ((files.failed ?? 0) > 0) {
 				summary.push(E('div', { 'class': 'alert-message warning' }, [
