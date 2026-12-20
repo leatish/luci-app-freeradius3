@@ -21,6 +21,12 @@
 	flex: 0 0 auto !important;
 }
 
+[data-page^="admin-network-radius"] .fr3-detail-link {
+	color: #5e72e4;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
 [data-page^="admin-network-radius"] .button-row {
 	flex-wrap: wrap !important;
 	justify-content: flex-start !important;

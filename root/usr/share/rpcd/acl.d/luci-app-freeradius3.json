@@ -9,7 +9,7 @@
 		},
 		"write": {
 			"ubus": {
-				"luci.freeradius3": [ "service", "apply", "cert_apply" ]
+				"luci.freeradius3": [ "service", "apply", "cert_apply", "sessions_clear" ]
 			},
 			"uci": [ "freeradius3" ]
 		}

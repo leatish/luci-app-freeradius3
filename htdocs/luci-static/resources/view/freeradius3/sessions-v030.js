@@ -2,7 +2,7 @@
 
 'require view';
 'require ui';
-'require freeradius3.common-v021 as fr3';
+'require freeradius3.common-v030 as fr3';
 
 return view.extend({
 	load: function() {
@@ -41,6 +41,73 @@ return view.extend({
 
 		function handleRefresh(ev) {
 			return refreshData();
+		}
+
+		function showDaily(title, days) {
+			const list = days || [];
+			const content = [];
+
+			if (list.length == 0) {
+				content.push(E('p', {}, _('No daily accounting records.')));
+			}
+			else {
+				const rows = [
+					E('tr', { 'class': 'tr table-titles' }, [
+						E('th', { 'class': 'th' }, _('Date')),
+						E('th', { 'class': 'th' }, _('Duration')),
+						E('th', { 'class': 'th' }, _('Upload')),
+						E('th', { 'class': 'th' }, _('Download'))
+					])
+				];
+
+				for (let d of list) {
+					rows.push(E('tr', { 'class': 'tr' }, [
+						E('td', { 'class': 'td left' }, d.date || '-'),
+						E('td', { 'class': 'td left' }, fr3.formatDuration(d.session_time)),
+						E('td', { 'class': 'td left' }, fr3.formatBytes(d.input_octets)),
+						E('td', { 'class': 'td left' }, fr3.formatBytes(d.output_octets))
+					]));
+				}
+
+				content.push(E('div', { 'class': 'fr3-table-wrap' }, [
+					E('table', { 'class': 'table fr3-table' }, rows)
+				]));
+			}
+
+			content.push(E('div', { 'class': 'right' }, [
+				E('button', { 'class': 'btn cbi-button', 'click': ui.hideModal }, [ _('Close') ])
+			]));
+
+			ui.showModal(title, content);
+		}
+
+		function clearStats() {
+			return fr3.clearSessions().then(function(res) {
+				if (res != null && res.ok) {
+					ui.addNotification(null, E('p', {}, _('Statistics cleared.')), 'info');
+					return refreshData();
+				}
+
+				fr3.showResultError(res, _('Clear failed'));
+			}).catch(function(err) {
+				fr3.showTextModal(_('Clear failed'), fr3.rpcErrorText(err));
+			});
+		}
+
+		function handleClear(ev) {
+			ui.showModal(_('Clear statistics'), [
+				E('p', {}, _('This clears the stored user, session and daily statistics. Raw detail files are not deleted, and ongoing sessions will continue to accumulate.')),
+				E('div', { 'class': 'right' }, [
+					E('button', { 'class': 'btn cbi-button', 'click': ui.hideModal }, [ _('Cancel') ]),
+					E('button', {
+						'class': 'btn cbi-button cbi-button-remove',
+						'click': function(ev) {
+							ui.hideModal();
+							return clearStats();
+						}
+					}, [ _('Clear statistics') ])
+				])
+			]);
 		}
 
 		function refreshTick() {
@@ -83,29 +150,17 @@ return view.extend({
 			const sections = [];
 
 			const summary = [
-				E('div', { 'class': 'cbi-section-descr' }, [
-					_('Accounting directory: %s').format(res.dir || '-'),
-					E('br'),
-					_('Files read: %s of %s').format(files.read ?? 0, files.total ?? 0)
-				])
+				E('div', { 'class': 'cbi-section-descr' },
+					_('Accounting directory: %s').format(res.dir || '-')),
+				E('div', { 'class': 'cbi-section-descr' },
+					_('Detail files: %s (pending %s)').format(files.total ?? 0, files.pending ?? 0)),
+				E('div', { 'class': 'cbi-section-descr' },
+					_('History saved in: %s').format(res.state_dir || '-'))
 			];
 
-			if ((files.failed ?? 0) > 0) {
+			if (res.cleanup) {
 				summary.push(E('div', { 'class': 'cbi-section-descr' },
-					_('Files failed: %s').format(files.failed)));
-			}
-
-			summary.push(E('div', { 'class': 'cbi-section-descr' },
-				_('Traffic and duration are taken from the newest accounting record of each session. Data is stored in memory and resets after a reboot.')));
-			summary.push(E('div', { 'class': 'cbi-section-descr' },
-				_('Upload and download are based on Acct-Input-Octets and Acct-Output-Octets reported by the NAS.')));
-			summary.push(E('div', { 'class': 'cbi-section-descr' },
-				_('If the AP does not send interim accounting updates, last update, duration and traffic stay at the start record. Set the accounting interim interval on the AP.')));
-
-			if (res.truncated || files.truncated) {
-				summary.push(E('div', { 'class': 'alert-message warning' }, [
-					E('p', {}, _('Some accounting files were skipped or only partially read, so the traffic totals may be incomplete.'))
-				]));
+					_('Delete old detail files after counting: enabled')));
 			}
 
 			if ((files.failed ?? 0) > 0) {
@@ -144,7 +199,18 @@ return view.extend({
 					rows.push(E('tr', { 'class': 'tr' }, [
 						E('td', { 'class': 'td left' }, s.user || '-'),
 						E('td', { 'class': 'td left' }, [
-							E('div', {}, s.mac || '-'),
+							(s.mac != '') ? E('div', {}, [
+								E('a', {
+									'href': '#',
+									'class': 'fr3-detail-link',
+									'click': function(ev) {
+										if (ev)
+											ev.preventDefault();
+
+										showDaily(_('Daily traffic for %s').format(s.mac), (res.mac_days ?? {})[s.mac] ?? []);
+									}
+								}, s.mac)
+							]) : E('div', {}, '-'),
 							E('div', {}, s.ip || '-')
 						]),
 						E('td', { 'class': 'td left' }, [
@@ -188,7 +254,18 @@ return view.extend({
 
 				for (let u of users) {
 					rows.push(E('tr', { 'class': 'tr' }, [
-						E('td', { 'class': 'td left' }, u.user || '-'),
+						E('td', { 'class': 'td left' }, [
+							(u.user != '') ? E('a', {
+								'href': '#',
+								'class': 'fr3-detail-link',
+								'click': function(ev) {
+									if (ev)
+										ev.preventDefault();
+
+									showDaily(_('Daily traffic for %s').format(u.user), u.days ?? []);
+								}
+							}, u.user) : '-'
+						]),
 						E('td', { 'class': 'td left' }, String(u.sessions ?? 0)),
 						E('td', { 'class': 'td left' }, String(u.active_sessions ?? 0)),
 						E('td', { 'class': 'td left' }, fr3.formatDuration(u.session_time)),
@@ -223,6 +300,10 @@ return view.extend({
 					'class': 'btn cbi-button',
 					'click': ui.createHandlerFn(view, handleRefresh)
 				}, [ _('Refresh') ]),
+				E('button', {
+					'class': 'btn cbi-button cbi-button-remove',
+					'click': ui.createHandlerFn(view, handleClear)
+				}, [ _('Clear statistics') ]),
 				E('span', { 'class': 'cbi-section-descr', 'style': 'margin: 0;' },
 					_('Auto-refreshes every 15 seconds.'))
 			]),

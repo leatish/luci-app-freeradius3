@@ -45,9 +45,10 @@ const DEFAULT_LOG_PATH = '/var/log/radius.log';
 const LOG_TAIL_LINES = 200;
 const LOG_OUTPUT_LIMIT = 65536;
 const DEFAULT_RADACCT_DIR = '/var/db/radacct';
-const MAX_DETAIL_FILES = 200;
-const MAX_DETAIL_BYTES = 2 * 1024 * 1024;
-const MIN_DETAIL_TAIL = 4096;
+const DEFAULT_ACCT_STATE_DIR = '/etc/freeradius3/accounting';
+const ACCT_STATE_FILE = 'accounting.json';
+const MAX_DETAIL_READ = 512 * 1024;
+const DETAIL_STATE_VERSION = 1;
 
 const SERVER_PATH_VALUES = [
 	'/etc/freeradius3/certs/server.pem',
@@ -262,7 +263,9 @@ function read_model(uc) {
 	return {
 		main: {
 			ipaddr: trim(main.ipaddr ?? ''),
-			options: main.options ?? ''
+			options: main.options ?? '',
+			state_dir: trim(main.state_dir ?? ''),
+			delete_detail: (main.delete_detail == '1' || main.delete_detail == true)
 		},
 		clients,
 		users
@@ -280,6 +283,11 @@ function validate_model(model) {
 
 	if (!valid_text(model.main.options, 512))
 		push(errors, '附加启动参数过长或包含控制字符');
+
+	const state_dir = trim(model.main.state_dir ?? '');
+
+	if (state_dir != '' && (substr(state_dir, 0, 1) != '/' || !valid_text(state_dir, 256)))
+		push(errors, '计费统计保存目录必须是以 / 开头的绝对路径，长度不超过 256 且不能包含控制字符');
 
 	for (let c in model.clients) {
 		if (!c.enabled)
@@ -1947,6 +1955,79 @@ function new_detail_session(key) {
 	};
 }
 
+function detail_date_key(timestamp) {
+	const raw = split(trim(to_string(timestamp ?? '')), ' ');
+	const parts = [];
+
+	for (let p in raw)
+		if (p != '')
+			push(parts, p);
+
+	if (length(parts) < 5)
+		return '';
+
+	const months = {
+		Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
+		Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12'
+	};
+	const month = months[parts[1]];
+	const day = to_uint(parts[2]);
+	const year = to_uint(parts[4]);
+
+	if (month == null || day < 1 || day > 31 || year < 1970)
+		return '';
+
+	return sprintf('%04d-%s-%02d', year, month, day);
+}
+
+function add_day_traffic(map, key, date, input, output, session_time) {
+	if (key == '' || date == '')
+		return;
+
+	let days = map[key];
+
+	if (days == null) {
+		days = {};
+		map[key] = days;
+	}
+
+	let d = days[date];
+
+	if (d == null) {
+		d = { input_octets: 0, output_octets: 0, session_time: 0 };
+		days[date] = d;
+	}
+
+	d.input_octets += input;
+	d.output_octets += output;
+	d.session_time += session_time;
+}
+
+function day_list(days) {
+	const out = [];
+
+	for (let date in (days ?? {})) {
+		const d = days[date] ?? {};
+
+		push(out, {
+			date,
+			input_octets: to_uint(d.input_octets ?? 0),
+			output_octets: to_uint(d.output_octets ?? 0),
+			session_time: to_uint(d.session_time ?? 0)
+		});
+	}
+
+	return sort(out, (a, b) => {
+		if (a.date < b.date)
+			return 1;
+
+		if (a.date > b.date)
+			return -1;
+
+		return 0;
+	});
+}
+
 function apply_detail_record(state, rec) {
 	const f = rec.fields;
 
@@ -1957,6 +2038,12 @@ function apply_detail_record(state, rec) {
 
 	if (status != 'start' && status != 'interim-update' && status != 'stop')
 		return;
+
+	if (state.days == null)
+		state.days = {};
+
+	if (state.mac_days == null)
+		state.mac_days = {};
 
 	const user = f['User-Name'] ?? '';
 	const nas = f['NAS-IP-Address'] ?? f['NAS-IPv6-Address'] ?? f['Packet-Src-IP-Address'] ?? '';
@@ -2022,54 +2109,89 @@ function apply_detail_record(state, rec) {
 	if (unique_id != '')
 		s.unique_id = unique_id;
 
+	const prev_input = s.input;
+	const prev_output = s.output;
+	const prev_time = s.session_time;
+	let input = s.input;
+	let output = s.output;
+	let session_time = s.session_time;
+
 	if (f['Acct-Input-Octets'] != null || f['Acct-Input-Gigawords'] != null)
-		s.input = detail_octets(f, 'Acct-Input');
+		input = detail_octets(f, 'Acct-Input');
 
 	if (f['Acct-Output-Octets'] != null || f['Acct-Output-Gigawords'] != null)
-		s.output = detail_octets(f, 'Acct-Output');
+		output = detail_octets(f, 'Acct-Output');
 
 	if (f['Acct-Session-Time'] != null)
-		s.session_time = to_uint(f['Acct-Session-Time']);
+		session_time = to_uint(f['Acct-Session-Time']);
 
+	const delta_input = (input >= prev_input) ? input - prev_input : input;
+	const delta_output = (output >= prev_output) ? output - prev_output : output;
+	const delta_time = (session_time >= prev_time) ? session_time - prev_time : session_time;
+	const date = detail_date_key(timestamp);
+
+	if (date != '' && (delta_input > 0 || delta_output > 0 || delta_time > 0)) {
+		if (s.user != '')
+			add_day_traffic(state.days, s.user, date, delta_input, delta_output, delta_time);
+
+		if (s.mac != '')
+			add_day_traffic(state.mac_days, s.mac, date, delta_input, delta_output, delta_time);
+	}
+
+	s.input = input;
+	s.output = output;
+	s.session_time = session_time;
 	s.last_update = timestamp;
 	s.active = (status != 'stop');
 }
 
 function parse_detail_content(content, state) {
 	let rec = null;
+	let consumed = 0;
+	let pos = 0;
 
 	for (let raw in split(content ?? '', '\n')) {
+		const line_end = pos + length(raw) + 1;
+
 		if (trim(raw) == '') {
 			if (rec != null) {
 				apply_detail_record(state, rec);
 				rec = null;
 			}
 
+			consumed = line_end;
+			pos = line_end;
 			continue;
 		}
 
 		const eq = index(raw, '=');
 
 		if (eq < 0) {
-			// A new header discards any record that was not terminated by a blank line.
 			rec = {
 				timestamp: trim(raw),
 				fields: {}
 			};
+			pos = line_end;
 			continue;
 		}
 
-		if (rec == null)
+		if (rec == null) {
+			pos = line_end;
 			continue;
+		}
 
 		const key = trim(substr(raw, 0, eq));
 		const value = trim(substr(raw, eq + 1));
 
 		if (key != '')
 			rec.fields[key] = parse_detail_value(value);
+
+		pos = line_end;
 	}
 
-	// A record without a trailing blank line is a truncated record and is ignored.
+	const total = length(content ?? '');
+
+	return (consumed > total) ? total : consumed;
 }
 
 function radacct_dir() {
@@ -2094,22 +2216,76 @@ function radacct_dir() {
 	return DEFAULT_RADACCT_DIR;
 }
 
-function read_detail_chunk(f) {
-	if (!f.tail) {
-		const content = readfile(f.path);
-
-		return (content == null) ? null : content;
-	}
-
-	const r = run_cmd(`tail -c ${f.bytes} ${shellquote(f.path)} 2>/dev/null`);
-
-	if (r.rc != 0)
-		return null;
-
-	return drop_first_detail_record(r.output);
+function new_session_state() {
+	return {
+		version: DETAIL_STATE_VERSION,
+		files: {},
+		sessions: {},
+		days: {},
+		mac_days: {}
+	};
 }
 
-function get_sessions() {
+function load_session_state(path) {
+	const content = readfile(path);
+
+	if (content == null)
+		return new_session_state();
+
+	let data;
+
+	try {
+		data = json(content);
+	}
+	catch (e) {
+		die(`计费统计状态文件损坏：${path}`);
+	}
+
+	if (data == null || type(data) != 'object')
+		die(`计费统计状态文件损坏：${path}`);
+
+	return {
+		version: DETAIL_STATE_VERSION,
+		files: (type(data.files) == 'object') ? data.files : {},
+		sessions: (type(data.sessions) == 'object') ? data.sessions : {},
+		days: (type(data.days) == 'object') ? data.days : {},
+		mac_days: (type(data.mac_days) == 'object') ? data.mac_days : {}
+	};
+}
+
+function save_session_state(path, state) {
+	return write_file(path, sprintf('%J', state) + '\n', 0o600);
+}
+
+function session_settings() {
+	let main = {};
+
+	try {
+		const uc = cursor();
+
+		uc.load(CONFIG);
+		main = uc.get_all(CONFIG, 'main') ?? {};
+	}
+	catch (e) {
+		main = {};
+	}
+
+	let state_dir = trim(to_string(main.state_dir ?? ''));
+
+	if (state_dir == '' || substr(state_dir, 0, 1) != '/' || !valid_text(state_dir, 256))
+		state_dir = DEFAULT_ACCT_STATE_DIR;
+
+	while (length(state_dir) > 1 && substr(state_dir, length(state_dir) - 1, 1) == '/')
+		state_dir = substr(state_dir, 0, length(state_dir) - 1);
+
+	return {
+		state_dir,
+		state_path: state_dir + '/' + ACCT_STATE_FILE,
+		delete_detail: (main.delete_detail == '1' || main.delete_detail == true)
+	};
+}
+
+function list_detail_files() {
 	const dir = radacct_dir();
 	let files = [];
 
@@ -2126,96 +2302,175 @@ function get_sessions() {
 		}
 	}
 
-	const files_total = length(files);
+	files = sort(files, (a, b) => {
+		if (a.mtime != b.mtime)
+			return a.mtime - b.mtime;
 
-	if (files_total == 0) {
-		return {
-			ok: true,
-			dir,
-			files: {
-				total: 0,
-				read: 0,
-				failed: 0,
-				bytes: 0,
-				truncated: false
-			},
-			truncated: false,
-			online: [],
-			users: []
-		};
+		if (a.path < b.path)
+			return -1;
+
+		if (a.path > b.path)
+			return 1;
+
+		return 0;
+	});
+
+	return { dir, files };
+}
+
+function read_detail_new(path, offset, limit, size) {
+	if (limit <= 0)
+		return '';
+
+	if (offset == 0 && size <= limit) {
+		const content = readfile(path);
+
+		if (content == null)
+			return null;
+
+		return (length(content) > limit) ? substr(content, 0, limit) : content;
 	}
 
-	files = sort(files, (a, b) => a.mtime - b.mtime);
+	const r = run_cmd(`tail -c +${offset + 1} ${shellquote(path)} 2>/dev/null | head -c ${limit}`);
 
-	let work = files;
+	if (r.rc != 0)
+		return null;
 
-	if (files_total > MAX_DETAIL_FILES) {
-		work = [];
+	return r.output;
+}
 
-		for (let i = files_total - MAX_DETAIL_FILES; i < files_total; i++)
-			push(work, files[i]);
-	}
-
-	let truncated = (files_total > length(work));
-	const selected = [];
-	let remaining = MAX_DETAIL_BYTES;
-
-	for (let i = length(work) - 1; i >= 0; i--) {
-		const f = work[i];
-
-		if (remaining <= 0) {
-			truncated = true;
-			break;
-		}
-
-		if (f.size <= remaining) {
-			push(selected, {
-				path: f.path,
-				size: f.size,
-				bytes: f.size,
-				mtime: f.mtime,
-				tail: false
-			});
-			remaining -= f.size;
-		}
-		else if (remaining >= MIN_DETAIL_TAIL) {
-			push(selected, {
-				path: f.path,
-				size: f.size,
-				bytes: remaining,
-				mtime: f.mtime,
-				tail: true
-			});
-			remaining = 0;
-			truncated = true;
-		}
-		else {
-			truncated = true;
-			break;
-		}
-	}
-
-	const ordered = [];
-
-	for (let i = length(selected) - 1; i >= 0; i--)
-		push(ordered, selected[i]);
-
-	const state = { sessions: {} };
-	let read_ok = 0;
-	let read_fail = 0;
+function get_sessions() {
+	const settings = session_settings();
+	const listing = list_detail_files();
+	const dir = listing.dir;
+	const files = listing.files;
+	const state = load_session_state(settings.state_path);
+	const active_path = (length(files) > 0) ? files[length(files) - 1].path : '';
+	let remaining = MAX_DETAIL_READ;
 	let bytes_read = 0;
+	let read_fail = 0;
+	let deleted = 0;
+	let dirty = false;
 
-	for (let f in ordered) {
-		const content = read_detail_chunk(f);
+	for (let f in files) {
+		const entry = state.files[f.path];
+		let offset = to_uint(entry?.offset ?? 0);
 
-		if (content == null) {
-			read_fail++;
-			continue;
+		if (offset > f.size) {
+			offset = 0;
+			dirty = true;
 		}
 
-		parse_detail_content(content, state);
-		read_ok++;
-		bytes_read += f.bytes;
+		if (offset < f.size) {
+			if (remaining <= 0)
+				continue;
+
+			let want = f.size - offset;
+
+			if (want > remaining)
+				want = remaining;
+
+			const content = read_detail_new(f.path, offset, want, f.size);
+
+			if (content == null) {
+				read_fail++;
+				continue;
+			}
+
+			const consumed = parse_detail_content(content, state);
+
+			remaining -= length(content);
+			bytes_read += consumed;
+
+			if (consumed > 0) {
+				offset += consumed;
+				dirty = true;
+			}
+
+			state.files[f.path] = { offset };
+		}
+		else if (entry == null) {
+			state.files[f.path] = { offset: f.size };
+			dirty = true;
+		}
+	}
+
+	const next_files = {};
+	const present = {};
+
+	for (let f in files)
+		present[f.path] = true;
+
+	for (let p in state.files)
+		if (present[p])
+			next_files[p] = state.files[p];
+
+	if (length(keys(next_files)) != length(keys(state.files)))
+		dirty = true;
+
+	state.files = next_files;
+
+	if (!ensure_dir(settings.state_dir))
+		die(`无法创建计费统计目录：${settings.state_dir}`);
+
+	if (dirty && !save_session_state(settings.state_path, state))
+		die(`无法保存计费统计状态：${settings.state_path}`);
+
+	if (settings.delete_detail) {
+		const deleted_paths = {};
+
+		for (let f in files) {
+			if (f.path == active_path)
+				continue;
+
+			const entry = state.files[f.path];
+
+			if (entry == null || to_uint(entry.offset ?? 0) < f.size)
+				continue;
+
+			try {
+				unlink(f.path);
+			}
+			catch (e) {
+			}
+
+			if (!access(f.path)) {
+				deleted_paths[f.path] = true;
+				deleted++;
+			}
+		}
+
+		if (deleted > 0) {
+			const kept = {};
+
+			for (let p in state.files)
+				if (!deleted_paths[p])
+					kept[p] = state.files[p];
+
+			state.files = kept;
+
+			if (!save_session_state(settings.state_path, state))
+				die(`无法保存计费统计状态：${settings.state_path}`);
+		}
+	}
+
+	const remaining_files = [];
+
+	for (let f in files)
+		if (access(f.path))
+			push(remaining_files, f);
+
+	let processed = 0;
+	let pending_count = 0;
+
+	for (let f in remaining_files) {
+		const entry = state.files[f.path];
+		const offset = to_uint(entry?.offset ?? 0);
+
+		if (offset >= f.size)
+			processed++;
+		else
+			pending_count++;
 	}
 
 	let online = [];
@@ -2223,7 +2478,8 @@ function get_sessions() {
 
 	for (let key in state.sessions) {
 		const s = state.sessions[key];
-		const user = (s.user != '') ? s.user : '(未知用户)';
+		const actual_user = s.user ?? '';
+		const user = (actual_user != '') ? actual_user : '(未知用户)';
 		const user_key = 'u:' + user;
 		let agg = user_map[user_key];
 
@@ -2234,32 +2490,31 @@ function get_sessions() {
 				active_sessions: 0,
 				input_octets: 0,
 				output_octets: 0,
-				session_time: 0
+				session_time: 0,
+				days: day_list(state.days[actual_user] ?? {})
 			};
 			user_map[user_key] = agg;
 		}
 
 		agg.sessions++;
-		agg.input_octets += s.input;
-		agg.output_octets += s.output;
-		agg.session_time += s.session_time;
-
-		if (s.active)
-			agg.active_sessions++;
+		agg.input_octets += to_uint(s.input ?? 0);
+		agg.output_octets += to_uint(s.output ?? 0);
+		agg.session_time += to_uint(s.session_time ?? 0);
 
 		if (s.active) {
+			agg.active_sessions++;
 			push(online, {
 				user,
-				nas: s.nas,
-				nas_id: s.nas_id,
-				mac: s.mac,
-				ip: s.ip,
-				session_id: s.session_id,
+				nas: s.nas ?? '',
+				nas_id: s.nas_id ?? '',
+				mac: s.mac ?? '',
+				ip: s.ip ?? '',
+				session_id: s.session_id ?? '',
 				started_at: s.started_at,
-				last_update: s.last_update,
-				session_time: s.session_time,
-				input_octets: s.input,
-				output_octets: s.output
+				last_update: s.last_update ?? '',
+				session_time: to_uint(s.session_time ?? 0),
+				input_octets: to_uint(s.input ?? 0),
+				output_octets: to_uint(s.output ?? 0)
 			});
 		}
 	}
@@ -2285,19 +2540,56 @@ function get_sessions() {
 	online = sort(online, by_user);
 	users = sort(users, by_user);
 
+	const mac_days = {};
+
+	for (let mac in state.mac_days)
+		mac_days[mac] = day_list(state.mac_days[mac]);
+
 	return {
 		ok: true,
 		dir,
+		state_dir: settings.state_dir,
+		state_file: settings.state_path,
+		cleanup: settings.delete_detail,
 		files: {
-			total: files_total,
-			read: read_ok,
+			total: length(remaining_files),
+			read: processed,
+			pending: pending_count,
 			failed: read_fail,
 			bytes: bytes_read,
-			truncated
+			deleted,
+			truncated: pending_count > 0
 		},
-		truncated,
+		truncated: pending_count > 0,
 		online,
-		users
+		users,
+		mac_days
+	};
+}
+
+function clear_sessions() {
+	const settings = session_settings();
+	const listing = list_detail_files();
+	const state = new_session_state();
+
+	for (let f in listing.files)
+		state.files[f.path] = { offset: f.size };
+
+	if (!ensure_dir(settings.state_dir))
+		die(`无法创建计费统计目录：${settings.state_dir}`);
+
+	if (!save_session_state(settings.state_path, state))
+		die(`无法保存计费统计状态：${settings.state_path}`);
+
+	return {
+		ok: true,
+		dir: listing.dir,
+		state_dir: settings.state_dir,
+		state_file: settings.state_path,
+		files: { total: length(listing.files) },
+		online: [],
+		users: [],
+		mac_days: {}
 	};
 }
 
@@ -2313,6 +2605,15 @@ function call_log() {
 function call_sessions() {
 	try {
 		return get_sessions();
+	}
+	catch (e) {
+		return failure(e);
+	}
+}
+
+function call_sessions_clear() {
+	try {
+		return clear_sessions();
 	}
 	catch (e) {
 		return failure(e);
@@ -2389,6 +2690,9 @@ const methods = {
 	},
 	sessions: {
 		call: call_sessions
+	},
+	sessions_clear: {
+		call: call_sessions_clear
 	}
 };
 

@@ -4,7 +4,7 @@
 'require form';
 'require uci';
 'require ui';
-'require freeradius3.common-v021 as fr3';
+'require freeradius3.common-v030 as fr3';
 
 return view.extend({
 	load: function() {
@@ -198,7 +198,7 @@ return view.extend({
 			_('Configure the FreeRADIUS daemon used for 802.1X.'));
 
 		const s = m.section(form.NamedSection, 'main', 'radiusd', _('Service settings'),
-			_('These settings are rendered into /etc/default/radiusd.'));
+			_('Service settings. The listen address and extra arguments are rendered into /etc/default/radiusd.'));
 
 		let o;
 
@@ -210,6 +210,16 @@ return view.extend({
 		o = s.option(form.Value, 'options', _('Extra arguments'));
 		o.description = _('Optional command-line arguments passed to radiusd, for example -x.');
 		o.placeholder = '-x';
+
+		o = s.option(form.Value, 'state_dir', _('Accounting state directory'));
+		o.description = _('Persistent directory for accounting statistics. Default: /etc/freeradius3/accounting.');
+		o.default = '/etc/freeradius3/accounting';
+		o.placeholder = '/etc/freeradius3/accounting';
+		o.rmempty = false;
+
+		o = s.option(form.Flag, 'delete_detail', _('Delete processed accounting files'));
+		o.description = _('After a detail file has been fully counted, delete it to save space. The newest active file is kept.');
+		o.default = '0';
 
 		replaceStatus(initialStatus);
 

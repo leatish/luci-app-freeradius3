@@ -18,7 +18,7 @@ const PENDING_SUCCESS_KEY = 'freeradius3.pending.success';
 	const link = document.createElement('link');
 
 	link.rel = 'stylesheet';
-	link.href = '/luci-static/resources/freeradius3/mobile.css?v=0.2.1';
+	link.href = '/luci-static/resources/freeradius3/mobile.css?v=0.3.0';
 	link.setAttribute('data-fr3-mobile-css', '1');
 	document.head.appendChild(link);
 })();
@@ -76,6 +76,12 @@ const callLog = rpc.declare({
 const callSessions = rpc.declare({
 	object: 'luci.freeradius3',
 	method: 'sessions',
+	reject: true
+});
+
+const callSessionsClear = rpc.declare({
+	object: 'luci.freeradius3',
+	method: 'sessions_clear',
 	reject: true
 });
 
@@ -286,6 +292,10 @@ function sessionData() {
 	return callSessions();
 }
 
+function clearSessions() {
+	return callSessionsClear();
+}
+
 function formatBytes(value) {
 	value = Number(value);
 
@@ -396,6 +406,7 @@ return baseclass.extend({
 	certApply: certApply,
 	logData: logData,
 	sessionData: sessionData,
+	clearSessions: clearSessions,
 	formatBytes: formatBytes,
 	formatDuration: formatDuration,
 	finishApplyResult: finishApplyResult,

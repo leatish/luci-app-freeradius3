@@ -2,7 +2,7 @@
 
 用于管理本机 FreeRADIUS 3 服务的 LuCI 网页界面插件，主要面向 802.1X（WPA-Enterprise）认证场景。
 
-> 状态：v0.2.1（已开发完成，暂停更新）。后端核心与 LuCI 前端（概览、客户端、用户、802.1X / 证书、在线会话、日志）已实现，已在 Cudy TR3000 路由器中成功运行并通过基本功能测试；包含 zh_Hans 翻译，并配置了 GitHub Actions 自动构建与发布。
+> 状态：v0.3.0（已开发完成，暂停更新）。后端核心与 LuCI 前端（概览、客户端、用户、802.1X / 证书、在线会话、日志）已实现，已在 Cudy TR3000 路由器中成功运行并通过基本功能测试；包含 zh_Hans 翻译，并配置了 GitHub Actions 自动构建与发布。
 
 ## 目标环境
 
@@ -10,13 +10,14 @@
 - FreeRADIUS 3（通过 `freeradius3-default` 自动安装默认模块与演示证书）
 - 已在 Cudy-tr3000 路由器中成功运行并通过基本功能测试
 
-## 功能（v0.2.1）
+## 功能（v0.3.0）
 
 - 服务状态、启动/停止/重启、开机自启、监听地址与启动参数、配置检查与失败回滚
 - RADIUS 客户端（NAS）：增删改，生成 `client { ... }` 配置片段
 - 用户账号：增删改，`Cleartext-Password`，VLAN、Session-Timeout 等回复属性（当前界面不提供 Simultaneous-Use 快捷项）
 - 802.1X / 证书：上传 CA 证书、服务器证书链与私钥，查看证书信息，演示证书提示与 CA 下载
-- 在线会话与本次开机以来的流量/时长（解析 accounting detail；支持每 15 秒自动刷新和移动端横向滚动）
+- 在线会话与持久化流量/时长统计（增量解析 accounting detail；支持每 15 秒自动刷新、移动端横向滚动、每日流量详情）
+- 统计历史保存在可配置的持久化目录；可选统计后删除旧 detail 文件；支持一键清空统计
 - 日志查看
 
 ## 配置方式
@@ -28,6 +29,7 @@
 - 原生配置文件只插入一行 `$INCLUDE` 和一行管理标记（`clients.conf` 与 `mods-config/files/authorize`），每次应用和开机都会检查
 - 证书写入 FreeRADIUS 默认路径 `/etc/freeradius3/certs/`，替换前会备份
 - 证书上传：CA 写入 `certs/ca.pem`；服务器证书链与私钥合并写入 `certs/server.pem`。私钥先用你输入的密码解密校验，再按原厂 eap 配置中的 `private_key_password` 重新加密；不保存你的私钥密码，也不修改 eap 配置
+- 计费统计状态文件：`<state_dir>/accounting.json`，默认 `/etc/freeradius3/accounting/accounting.json`
 
 ## 说明
 
@@ -36,8 +38,17 @@
 - 页面中的“保存并应用”会先把表单提交到 UCI，再调用后端校验和应用；后端校验失败时，本次已保存的 UCI 修改会保留以便修正，正在运行的 `radiusd` 继续使用上一次成功应用的配置。
 - 原厂默认配置没有启用会话数据库（`session` 段中的 `radutmp` 是注释掉的），因此当前界面暂不提供 `Simultaneous-Use` 快捷项；如自行启用 radutmp 或 SQL 会话库，可手工在 UCI 中设置 `simultaneous_use`，后端仍会生成对应的检查项。
 - 在线会话页每 15 秒自动刷新；移动端顶部标签、操作按钮会自动换行，会话表格支持横向滚动。
-- 在线会话的“最后更新、时长、上传、下载”来自 AP 上报的 accounting 记录；如果 AP 没有发送计费中间更新（Accounting Interim-Update），这些值会停留在开始记录。请在 AP 的无线 `wifi-iface` 中设置 `option acct_interval '60'`（OpenWrt 会把它写成 hostapd 的 `radius_acct_interim_interval=60`；注意 UCI 选项名是 `acct_interval`，不是 `acct_interim_interval`），然后执行 `wifi reload`。可用 `grep -R radius_acct_interim_interval /var/run/hostapd*` 确认生成结果。
 - 已知限制：卸载清理尚未实现，卸载后可能残留 `/etc/freeradius3/luci/` 下的生成文件和原厂配置中的 `$INCLUDE` 行。
+
+## 计费统计与每日流量
+
+- 统计状态保存在 `state_dir`（默认 `/etc/freeradius3/accounting`）的 `accounting.json`，可在概览页“计费统计保存目录”中修改。建议使用持久化存储（`/etc` overlay 或挂载的 U 盘），不要使用 `/tmp`、`/var` 等重启会清空的位置。修改保存目录不会自动迁移旧目录中的历史文件，请先手动复制 `accounting.json`。
+- 计费 detail 文件按字节增量读取：每个文件记录已处理位置，每次最多读取 512KB，剩余部分由 15 秒自动刷新继续处理；已读过的记录不会重复统计。首次升级时会分几轮把现有 detail 文件的旧记录补统计完。
+- 摘要只显示计费目录、detail 文件数/待处理数、统计历史保存位置，以及是否启用统计后删除。旧版“部分计费文件被跳过或只读取了一部分”的警告已移除；待处理文件会在后续刷新继续处理，不代表数据丢失。
+- 可选“统计后删除计费文件”（默认关闭）：只有已经完整统计且不是最新的活动 detail 文件才会删除；最新的活动文件保留，避免删掉 FreeRADIUS 正在写入的文件。删除前会先把统计状态原子写入状态文件。
+- “清空统计”按钮会清空已保存的用户、会话和每日统计，并让已有 detail 文件从当前末尾继续；原始 detail 文件不会删除。正在进行的会话在后续计费记录到来时会继续累计。
+- 点击“按用户统计”里的用户名，或在线会话里的 MAC，可查看每日流量（日期、时长、上传、下载）。每日流量按相邻计费记录之间的累计值增量归到记录日期；多天会话会按天拆分。
+- 流量和时长取自每个会话最新的计费记录；上传/下载基于 NAS 上报的 `Acct-Input-Octets` 和 `Acct-Output-Octets`。如果 AP 没有发送计费中间更新（Accounting Interim-Update），最后更新、时长和流量会停留在开始记录。请在 AP 的无线 `wifi-iface` 中设置 `option acct_interval '60'`（OpenWrt 会把它写成 hostapd 的 `radius_acct_interim_interval=60`；注意 UCI 选项名是 `acct_interval`，不是 `acct_interim_interval`），然后执行 `wifi reload`。可用 `grep -R radius_acct_interim_interval /var/run/hostapd*` 确认生成结果。
 
 ## 构建
 
@@ -55,7 +66,7 @@ make package/luci-app-freeradius3/compile V=s
 GitHub Actions 在以下情况运行：
 
 - 推送到 `main`
-- 推送 `v*` 标签（标签必须与 `PKG_VERSION` 对应，例如 `v0.2.1`，此时额外创建 GitHub Release）
+- 推送 `v*` 标签（标签必须与 `PKG_VERSION` 对应，例如 `v0.3.0`，此时额外创建 GitHub Release）
 - 手动触发（Actions → Build packages → Run workflow）
 
 CI 固定使用 OpenWrt 24.10.8 SDK，并用两种 SDK 目标分别构建验证：

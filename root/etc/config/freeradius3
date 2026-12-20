@@ -2,6 +2,8 @@
 config radiusd 'main'
 	option ipaddr ''
 	option options ''
+	option state_dir '/etc/freeradius3/accounting'
+	option delete_detail '0'
 
 # RADIUS client (NAS)
 # config client
