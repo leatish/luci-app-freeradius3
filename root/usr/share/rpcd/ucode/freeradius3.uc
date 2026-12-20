@@ -47,8 +47,11 @@ const LOG_OUTPUT_LIMIT = 65536;
 const DEFAULT_RADACCT_DIR = '/var/db/radacct';
 const DEFAULT_ACCT_STATE_DIR = '/etc/freeradius3/accounting';
 const ACCT_STATE_FILE = 'accounting.json';
+const JOURNAL_FILE = 'accounting.log';
+const JOURNAL_MAX_BYTES = 512 * 1024;
+const DEFAULT_HISTORY_DAYS = 30;
 const MAX_DETAIL_READ = 512 * 1024;
-const DETAIL_STATE_VERSION = 1;
+const DETAIL_STATE_VERSION = 2;
 
 const SERVER_PATH_VALUES = [
 	'/etc/freeradius3/certs/server.pem',
@@ -265,7 +268,8 @@ function read_model(uc) {
 			ipaddr: trim(main.ipaddr ?? ''),
 			options: main.options ?? '',
 			state_dir: trim(main.state_dir ?? ''),
-			delete_detail: (main.delete_detail == '1' || main.delete_detail == true)
+			delete_detail: (main.delete_detail == '1' || main.delete_detail == true),
+			history_days: trim(main.history_days ?? '')
 		},
 		clients,
 		users
@@ -288,6 +292,11 @@ function validate_model(model) {
 
 	if (state_dir != '' && (substr(state_dir, 0, 1) != '/' || !valid_text(state_dir, 256)))
 		push(errors, '计费统计保存目录必须是以 / 开头的绝对路径，长度不超过 256 且不能包含控制字符');
+
+	const history_days = trim(to_string(model.main.history_days ?? ''));
+
+	if (history_days != '' && (match(history_days, /^[0-9]+$/) == null || to_uint(history_days) > 3650))
+		push(errors, '历史保留天数必须是 0-3650 的整数（0 表示不自动清理）');
 
 	for (let c in model.clients) {
 		if (!c.enabled)
@@ -2028,7 +2037,7 @@ function day_list(days) {
 	});
 }
 
-function apply_detail_record(state, rec) {
+function apply_detail_record(state, rec, changes) {
 	const f = rec.fields;
 
 	if (length(keys(f)) == 0)
@@ -2131,11 +2140,27 @@ function apply_detail_record(state, rec) {
 	const date = detail_date_key(timestamp);
 
 	if (date != '' && (delta_input > 0 || delta_output > 0 || delta_time > 0)) {
-		if (s.user != '')
+		if (s.user != '') {
 			add_day_traffic(state.days, s.user, date, delta_input, delta_output, delta_time);
 
-		if (s.mac != '')
+			if (changes != null) {
+				if (changes.days[s.user] == null)
+					changes.days[s.user] = {};
+
+				changes.days[s.user][date] = state.days[s.user][date];
+			}
+		}
+
+		if (s.mac != '') {
 			add_day_traffic(state.mac_days, s.mac, date, delta_input, delta_output, delta_time);
+
+			if (changes != null) {
+				if (changes.mac_days[s.mac] == null)
+					changes.mac_days[s.mac] = {};
+
+				changes.mac_days[s.mac][date] = state.mac_days[s.mac][date];
+			}
+		}
 	}
 
 	s.input = input;
@@ -2143,9 +2168,12 @@ function apply_detail_record(state, rec) {
 	s.session_time = session_time;
 	s.last_update = timestamp;
 	s.active = (status != 'stop');
+
+	if (changes != null)
+		changes.sessions[key] = s;
 }
 
-function parse_detail_content(content, state) {
+function parse_detail_content(content, state, changes) {
 	let rec = null;
 	let consumed = 0;
 	let pos = 0;
@@ -2155,7 +2183,7 @@ function parse_detail_content(content, state) {
 
 		if (trim(raw) == '') {
 			if (rec != null) {
-				apply_detail_record(state, rec);
+				apply_detail_record(state, rec, changes);
 				rec = null;
 			}
 
@@ -2219,6 +2247,7 @@ function radacct_dir() {
 function new_session_state() {
 	return {
 		version: DETAIL_STATE_VERSION,
+		seq: 0,
 		files: {},
 		sessions: {},
 		days: {},
@@ -2226,35 +2255,164 @@ function new_session_state() {
 	};
 }
 
-function load_session_state(path) {
-	const content = readfile(path);
+function apply_journal_event(state, ev) {
+	if (ev == null || type(ev) != 'object')
+		return;
 
-	if (content == null)
-		return new_session_state();
+	const seq = to_uint(ev.seq ?? 0);
 
-	let data;
+	if (seq <= to_uint(state.seq ?? 0))
+		return;
 
-	try {
-		data = json(content);
+	const deleted = {};
+
+	for (let p in (ev.deleted_files ?? []))
+		deleted[p] = true;
+
+	for (let p in (ev.files ?? {})) {
+		const e = ev.files[p];
+
+		if (e != null)
+			state.files[p] = { offset: to_uint(e.offset ?? 0) };
 	}
-	catch (e) {
-		die(`计费统计状态文件损坏：${path}`);
+
+	if (length(keys(deleted)) > 0) {
+		const kept = {};
+
+		for (let p in state.files)
+			if (!deleted[p])
+				kept[p] = state.files[p];
+
+		state.files = kept;
 	}
 
-	if (data == null || type(data) != 'object')
-		die(`计费统计状态文件损坏：${path}`);
+	for (let key in (ev.sessions ?? {}))
+		state.sessions[key] = ev.sessions[key];
 
-	return {
-		version: DETAIL_STATE_VERSION,
-		files: (type(data.files) == 'object') ? data.files : {},
-		sessions: (type(data.sessions) == 'object') ? data.sessions : {},
-		days: (type(data.days) == 'object') ? data.days : {},
-		mac_days: (type(data.mac_days) == 'object') ? data.mac_days : {}
-	};
+	for (let user in (ev.days ?? {})) {
+		let user_days = state.days[user];
+
+		if (user_days == null) {
+			user_days = {};
+			state.days[user] = user_days;
+		}
+
+		for (let date in ev.days[user])
+			user_days[date] = ev.days[user][date];
+	}
+
+	for (let mac in (ev.mac_days ?? {})) {
+		let mac_days = state.mac_days[mac];
+
+		if (mac_days == null) {
+			mac_days = {};
+			state.mac_days[mac] = mac_days;
+		}
+
+		for (let date in ev.mac_days[mac])
+			mac_days[date] = ev.mac_days[mac][date];
+	}
+
+	state.seq = seq;
 }
 
-function save_session_state(path, state) {
+function load_session_state(path, journal_path) {
+	let state = new_session_state();
+	const content = readfile(path);
+
+	if (content != null) {
+		let data;
+
+		try {
+			data = json(content);
+		}
+		catch (e) {
+			die(`计费统计状态文件损坏：${path}`);
+		}
+
+		if (data == null || type(data) != 'object')
+			die(`计费统计状态文件损坏：${path}`);
+
+		state = {
+			version: DETAIL_STATE_VERSION,
+			seq: to_uint(data.seq ?? 0),
+			files: (type(data.files) == 'object') ? data.files : {},
+			sessions: (type(data.sessions) == 'object') ? data.sessions : {},
+			days: (type(data.days) == 'object') ? data.days : {},
+			mac_days: (type(data.mac_days) == 'object') ? data.mac_days : {}
+		};
+	}
+
+	const journal = readfile(journal_path);
+
+	if (journal != null) {
+		for (let raw in split(journal, '\n')) {
+			const line = trim(raw);
+
+			if (line == '')
+				continue;
+
+			let ev;
+
+			try {
+				ev = json(line);
+			}
+			catch (e) {
+				continue;
+			}
+
+			apply_journal_event(state, ev);
+		}
+	}
+
+	return state;
+}
+
+function save_snapshot(path, state) {
 	return write_file(path, sprintf('%J', state) + '\n', 0o600);
+}
+
+function append_journal(path, event) {
+	if (!access(path)) {
+		if (writefile(path, '') == null)
+			return false;
+
+		chmod(path, 0o600);
+	}
+
+	const line = sprintf('%J', event) + '\n';
+	const proc = popen(`cat >> ${shellquote(path)}`, 'w');
+
+	if (proc) {
+		let ok = false;
+
+		try {
+			proc.write(line);
+			ok = true;
+		}
+		catch (e) {
+			ok = false;
+		}
+
+		const rc = proc.close();
+
+		if (ok && rc == 0)
+			return true;
+	}
+
+	const r = run_cmd(`printf '%s' ${shellquote(line)} >> ${shellquote(path)} 2>/dev/null`);
+
+	return r.rc == 0;
+}
+
+function compact_state(settings, state) {
+	if (!save_snapshot(settings.state_path, state))
+		return false;
+
+	if (!write_file(settings.journal_path, '', 0o600))
+		return false;
+
+	return true;
 }
 
 function session_settings() {
@@ -2278,11 +2436,99 @@ function session_settings() {
 	while (length(state_dir) > 1 && substr(state_dir, length(state_dir) - 1, 1) == '/')
 		state_dir = substr(state_dir, 0, length(state_dir) - 1);
 
+	const raw_history = trim(to_string(main.history_days ?? ''));
+	let history_days = to_uint(raw_history);
+
+	if (raw_history == '' || history_days > 3650)
+		history_days = DEFAULT_HISTORY_DAYS;
+
 	return {
 		state_dir,
 		state_path: state_dir + '/' + ACCT_STATE_FILE,
-		delete_detail: (main.delete_detail == '1' || main.delete_detail == true)
+		journal_path: state_dir + '/' + JOURNAL_FILE,
+		delete_detail: (main.delete_detail == '1' || main.delete_detail == true),
+		history_days
 	};
+}
+
+function history_cutoff(days) {
+	if (days <= 0)
+		return '';
+
+	const cutoff = time() - days * 86400;
+	const r = run_cmd(`date -d @${cutoff} +%Y-%m-%d 2>/dev/null`);
+	const d = trim(r.output ?? '');
+
+	if (match(d, /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) == null)
+		return '';
+
+	return d;
+}
+
+function prune_day_map(map, cutoff) {
+	let changed = false;
+	const kept = {};
+
+	for (let key in map) {
+		const dates = map[key];
+		const k = {};
+
+		for (let date in dates) {
+			if (date >= cutoff)
+				k[date] = dates[date];
+			else
+				changed = true;
+		}
+
+		if (length(keys(k)) > 0)
+			kept[key] = k;
+	}
+
+	return { map: kept, changed };
+}
+
+function prune_state(state, cutoff) {
+	let changed = false;
+	const sessions = {};
+
+	for (let key in state.sessions) {
+		const s = state.sessions[key];
+
+		if (s.active) {
+			sessions[key] = s;
+			continue;
+		}
+
+		const d = detail_date_key(s.last_update ?? s.started_at ?? '');
+
+		if (d != '' && d < cutoff) {
+			changed = true;
+			continue;
+		}
+
+		sessions[key] = s;
+	}
+
+	if (length(keys(sessions)) != length(keys(state.sessions)))
+		changed = true;
+
+	state.sessions = sessions;
+
+	const days = prune_day_map(state.days ?? {}, cutoff);
+
+	if (days.changed)
+		changed = true;
+
+	state.days = days.map;
+
+	const mac_days = prune_day_map(state.mac_days ?? {}, cutoff);
+
+	if (mac_days.changed)
+		changed = true;
+
+	state.mac_days = mac_days.map;
+
+	return changed;
 }
 
 function list_detail_files() {
@@ -2339,27 +2585,57 @@ function read_detail_new(path, offset, limit, size) {
 	return r.output;
 }
 
+function new_session_changes() {
+	return {
+		files: {},
+		deleted_files: [],
+		sessions: {},
+		days: {},
+		mac_days: {}
+	};
+}
+
+function changes_pending(changes) {
+	return length(keys(changes.files)) > 0 ||
+	       length(keys(changes.sessions)) > 0 ||
+	       length(keys(changes.days)) > 0 ||
+	       length(keys(changes.mac_days)) > 0 ||
+	       length(changes.deleted_files) > 0;
+}
+
+function make_journal_event(state, changes) {
+	return {
+		seq: to_uint(state.seq ?? 0) + 1,
+		files: changes.files,
+		deleted_files: changes.deleted_files,
+		sessions: changes.sessions,
+		days: changes.days,
+		mac_days: changes.mac_days
+	};
+}
+
 function get_sessions() {
 	const settings = session_settings();
 	const listing = list_detail_files();
 	const dir = listing.dir;
 	const files = listing.files;
-	const state = load_session_state(settings.state_path);
+	const state = load_session_state(settings.state_path, settings.journal_path);
 	const active_path = (length(files) > 0) ? files[length(files) - 1].path : '';
+	const changes = new_session_changes();
 	let remaining = MAX_DETAIL_READ;
 	let bytes_read = 0;
 	let read_fail = 0;
 	let deleted = 0;
-	let dirty = false;
+
+	if (!ensure_dir(settings.state_dir))
+		die(`无法创建计费统计目录：${settings.state_dir}`);
 
 	for (let f in files) {
 		const entry = state.files[f.path];
 		let offset = to_uint(entry?.offset ?? 0);
 
-		if (offset > f.size) {
+		if (offset > f.size)
 			offset = 0;
-			dirty = true;
-		}
 
 		if (offset < f.size) {
 			if (remaining <= 0)
@@ -2377,47 +2653,62 @@ function get_sessions() {
 				continue;
 			}
 
-			const consumed = parse_detail_content(content, state);
+			const consumed = parse_detail_content(content, state, changes);
 
 			remaining -= length(content);
 			bytes_read += consumed;
 
-			if (consumed > 0) {
+			if (consumed > 0)
 				offset += consumed;
-				dirty = true;
-			}
 
 			state.files[f.path] = { offset };
+			changes.files[f.path] = { offset };
 		}
 		else if (entry == null) {
 			state.files[f.path] = { offset: f.size };
-			dirty = true;
+			changes.files[f.path] = { offset: f.size };
 		}
 	}
 
-	const next_files = {};
 	const present = {};
 
 	for (let f in files)
 		present[f.path] = true;
 
-	for (let p in state.files)
-		if (present[p])
-			next_files[p] = state.files[p];
+	for (let p in state.files) {
+		if (!present[p])
+			push(changes.deleted_files, p);
+	}
 
-	if (length(keys(next_files)) != length(keys(state.files)))
-		dirty = true;
+	if (length(changes.deleted_files) > 0) {
+		const removed = {};
 
-	state.files = next_files;
+		for (let p in changes.deleted_files)
+			removed[p] = true;
 
-	if (!ensure_dir(settings.state_dir))
-		die(`无法创建计费统计目录：${settings.state_dir}`);
+		const kept = {};
 
-	if (dirty && !save_session_state(settings.state_path, state))
-		die(`无法保存计费统计状态：${settings.state_path}`);
+		for (let p in state.files)
+			if (!removed[p])
+				kept[p] = state.files[p];
+
+		state.files = kept;
+	}
+
+	const cutoff = history_cutoff(settings.history_days);
+	const pruned = (cutoff != '') ? prune_state(state, cutoff) : false;
+
+	if (changes_pending(changes)) {
+		const ev = make_journal_event(state, changes);
+
+		if (!append_journal(settings.journal_path, ev))
+			die(`无法追加计费统计日志：${settings.journal_path}`);
+
+		state.seq = ev.seq;
+	}
 
 	if (settings.delete_detail) {
-		const deleted_paths = {};
+		const deleted_paths = [];
 
 		for (let f in files) {
 			if (f.path == active_path)
@@ -2435,23 +2726,39 @@ function get_sessions() {
 			}
 
 			if (!access(f.path)) {
-				deleted_paths[f.path] = true;
+				push(deleted_paths, f.path);
 				deleted++;
 			}
 		}
 
-		if (deleted > 0) {
+		if (length(deleted_paths) > 0) {
+			const ev = { seq: to_uint(state.seq ?? 0) + 1, deleted_files: deleted_paths };
+
+			if (!append_journal(settings.journal_path, ev))
+				die(`无法追加计费统计日志：${settings.journal_path}`);
+
+			state.seq = ev.seq;
+
+			const removed = {};
+
+			for (let p in deleted_paths)
+				removed[p] = true;
+
 			const kept = {};
 
 			for (let p in state.files)
-				if (!deleted_paths[p])
+				if (!removed[p])
 					kept[p] = state.files[p];
 
 			state.files = kept;
-
-			if (!save_session_state(settings.state_path, state))
-				die(`无法保存计费统计状态：${settings.state_path}`);
 		}
+	}
+
+	const jst = stat(settings.journal_path);
+
+	if (pruned || (jst != null && (jst.size ?? 0) >= JOURNAL_MAX_BYTES)) {
+		if (!compact_state(settings, state))
+			die(`无法保存计费统计状态：${settings.state_path}`);
 	}
 
 	const remaining_files = [];
@@ -2550,6 +2857,8 @@ function get_sessions() {
 		dir,
 		state_dir: settings.state_dir,
 		state_file: settings.state_path,
+		journal_file: settings.journal_path,
+		history_days: settings.history_days,
 		cleanup: settings.delete_detail,
 		files: {
 			total: length(remaining_files),
@@ -2578,7 +2887,7 @@ function clear_sessions() {
 	if (!ensure_dir(settings.state_dir))
 		die(`无法创建计费统计目录：${settings.state_dir}`);
 
-	if (!save_session_state(settings.state_path, state))
+	if (!compact_state(settings, state))
 		die(`无法保存计费统计状态：${settings.state_path}`);
 
 	return {
@@ -2586,6 +2895,8 @@ function clear_sessions() {
 		dir: listing.dir,
 		state_dir: settings.state_dir,
 		state_file: settings.state_path,
+		journal_file: settings.journal_path,
+		history_days: settings.history_days,
 		files: { total: length(listing.files) },
 		online: [],
 		users: [],

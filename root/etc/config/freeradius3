@@ -4,6 +4,7 @@ config radiusd 'main'
 	option options ''
 	option state_dir '/etc/freeradius3/accounting'
 	option delete_detail '0'
+	option history_days '30'
 
 # RADIUS client (NAS)
 # config client

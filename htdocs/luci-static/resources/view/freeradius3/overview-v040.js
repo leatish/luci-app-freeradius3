@@ -4,7 +4,7 @@
 'require form';
 'require uci';
 'require ui';
-'require freeradius3.common-v030 as fr3';
+'require freeradius3.common-v040 as fr3';
 
 return view.extend({
 	load: function() {
@@ -220,6 +220,13 @@ return view.extend({
 		o = s.option(form.Flag, 'delete_detail', _('Delete processed accounting files'));
 		o.description = _('After a detail file has been fully counted, delete it to save space. The newest active file is kept.');
 		o.default = '0';
+
+		o = s.option(form.Value, 'history_days', _('History retention (days)'));
+		o.description = _('Keep ended sessions and daily traffic for this many days. 0 keeps history forever; active sessions are kept.');
+		o.default = '30';
+		o.placeholder = '30';
+		o.datatype = 'range(0,3650)';
+		o.rmempty = false;
 
 		replaceStatus(initialStatus);
 

@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-freeradius3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 16:30+0800\n"
-"PO-Revision-Date: 2026-12-20 16:30+0800\n"
+"POT-Creation-Date: 2026-12-20 17:30+0800\n"
+"PO-Revision-Date: 2026-12-20 17:30+0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: zh_Hans\n"
@@ -12,115 +12,111 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:438 root/usr/share/luci/menu.d/luci-app-freeradius3.json:51
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:438 root/usr/share/luci/menu.d/luci-app-freeradius3.json:51
 msgid "802.1X / Certificates"
 msgstr "802.1X / 证书"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:14
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:14
 msgid "802.1X users"
 msgstr "802.1X 用户"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:154
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:136
 msgid "Accounting directory: %s"
 msgstr "计费目录：%s"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:214
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:214
 msgid "Accounting state directory"
 msgstr "计费统计保存目录"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:248
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:233
 msgid "Active"
 msgstr "活动"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:179 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:230
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:164 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:215
 msgid "Active sessions"
 msgstr "活动会话"
 
-#: htdocs/luci-static/resources/view/freeradius3/clients-v030.js:23
+#: htdocs/luci-static/resources/view/freeradius3/clients-v040.js:23
 msgid "Add client"
 msgstr "添加客户端"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:23
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:23
 msgid "Add user"
 msgstr "添加用户"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:221
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:221
 msgid "After a detail file has been fully counted, delete it to save space. The newest active file is kept."
 msgstr "计费文件完整统计后删除以节省空间；最新的活动文件会保留。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:386
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:386
 msgid "All three PEM inputs are required."
 msgstr "必须提供全部三个 PEM 输入。"
 
-#: htdocs/luci-static/resources/freeradius3/common-v030.js:172 htdocs/luci-static/resources/freeradius3/common-v030.js:395
+#: htdocs/luci-static/resources/freeradius3/common-v040.js:172 htdocs/luci-static/resources/freeradius3/common-v040.js:395
 msgid "Apply failed"
 msgstr "应用失败"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:308
-msgid "Auto-refreshes every 15 seconds."
-msgstr "每 15 秒自动刷新。"
-
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:79
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:79
 msgid "Autostart disabled."
 msgstr "开机自启已禁用。"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:77
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:77
 msgid "Autostart enabled."
 msgstr "开机自启已启用。"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:155 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:154 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:156
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:155 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:154 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:156
 msgid "Available"
 msgstr "可用"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:153
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:153
 msgid "CA backup"
 msgstr "CA 备份"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:159 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:330
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:159 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:330
 msgid "CA certificate"
 msgstr "CA 证书"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:28 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:45
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:28 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:45
 msgid "CA download failed"
 msgstr "下载 CA 失败"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:101
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:99
 msgid "Cancel"
 msgstr "取消"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:412 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:417
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:412 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:417
 msgid "Certificate applied successfully."
 msgstr "证书应用成功。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:126
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:126
 msgid "Certificate management is disabled"
 msgstr "证书管理已禁用"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:104 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:119
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:104 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:119
 msgid "Certificate status"
 msgstr "证书状态"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:121
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:121
 msgid "Certificates currently used by the original eap configuration."
 msgstr "原始 eap 配置当前使用的证书。"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:132 htdocs/luci-static/resources/view/freeradius3/overview-v030.js:186
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:132 htdocs/luci-static/resources/view/freeradius3/overview-v040.js:186
 msgid "Check configuration"
 msgstr "检查配置"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:91 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:93
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:89 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:91
 msgid "Clear failed"
 msgstr "清空失败"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:228
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:228
 msgid "Clear file"
 msgstr "清除文件"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:98 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:108 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:306
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:96 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:106 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:286
 msgid "Clear statistics"
 msgstr "清空统计"
 
-#: htdocs/luci-static/resources/view/freeradius3/clients-v030.js:27
+#: htdocs/luci-static/resources/view/freeradius3/clients-v040.js:27
 msgid "Client"
 msgstr "客户端"
 
@@ -128,131 +124,131 @@ msgstr "客户端"
 msgid "Clients"
 msgstr "客户端"
 
-#: htdocs/luci-static/resources/freeradius3/common-v030.js:166 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:78
+#: htdocs/luci-static/resources/freeradius3/common-v040.js:166 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:76
 msgid "Close"
 msgstr "关闭"
 
-#: htdocs/luci-static/resources/freeradius3/common-v030.js:146
+#: htdocs/luci-static/resources/freeradius3/common-v040.js:146
 msgid "Command output:"
 msgstr "命令输出："
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:144
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:144
 msgid "Compatible"
 msgstr "兼容"
 
-#: htdocs/luci-static/resources/freeradius3/common-v030.js:341
+#: htdocs/luci-static/resources/freeradius3/common-v040.js:341
 msgid "Configuration applied successfully."
 msgstr "配置应用成功。"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:60 htdocs/luci-static/resources/view/freeradius3/overview-v030.js:64
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:60 htdocs/luci-static/resources/view/freeradius3/overview-v040.js:64
 msgid "Configuration check failed"
 msgstr "配置检查失败"
 
-#: htdocs/luci-static/resources/freeradius3/common-v030.js:141
+#: htdocs/luci-static/resources/freeradius3/common-v040.js:141
 msgid "Configuration check output:"
 msgstr "配置检查输出："
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:60
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:60
 msgid "Configuration check passed"
 msgstr "配置检查通过"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:198
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:198
 msgid "Configure the FreeRADIUS daemon used for 802.1X."
 msgstr "配置用于 802.1X 的 FreeRADIUS 守护进程。"
 
-#: htdocs/luci-static/resources/view/freeradius3/clients-v030.js:17
+#: htdocs/luci-static/resources/view/freeradius3/clients-v040.js:17
 msgid "Configured clients"
 msgstr "已配置的客户端"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:17
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:17
 msgid "Configured users"
 msgstr "已配置的用户"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:210 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:265
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:195 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:250
 msgid "Daily traffic for %s"
 msgstr "%s 的每日流量"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:56
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:54
 msgid "Date"
 msgstr "日期"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:42
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:42
 msgid "DEFAULT is a reserved FreeRADIUS keyword and cannot be used as a username."
 msgstr "DEFAULT 是 FreeRADIUS 保留字，不能作为用户名。"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:163
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:145
 msgid "Delete old detail files after counting: enabled"
 msgstr "统计后删除旧计费文件：已启用"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:220
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:220
 msgid "Delete processed accounting files"
 msgstr "统计后删除计费文件"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:156
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:138
 msgid "Detail files: %s (pending %s)"
 msgstr "计费文件：%s（待处理 %s）"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:181
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:181
 msgid "Disable autostart"
 msgstr "禁用开机自启"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:154
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:154
 msgid "Disabled"
 msgstr "已禁用"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:59 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:194 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:251
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:57 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:179 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:236
 msgid "Download"
 msgstr "下载"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:174
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:174
 msgid "Download CA"
 msgstr "下载 CA"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:57 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:192 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:249
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:55 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:177 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:234
 msgid "Duration"
 msgstr "时长"
 
-#: htdocs/luci-static/resources/view/freeradius3/clients-v030.js:18
+#: htdocs/luci-static/resources/view/freeradius3/clients-v040.js:18
 msgid "Each client needs a unique name, an IP address or network, and a shared secret."
 msgstr "每个客户端都需要唯一的名称、IP 地址或网段，以及共享密钥。"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:18
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:18
 msgid "Each user needs a unique username and a password. VLAN and Session-Timeout are optional RADIUS reply attributes."
 msgstr "每个用户都需要唯一的用户名和密码。VLAN 和 Session-Timeout 是可选的 RADIUS 回复属性。"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:181
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:181
 msgid "Enable autostart"
 msgstr "启用开机自启"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:154 htdocs/luci-static/resources/view/freeradius3/clients-v030.js:58 htdocs/luci-static/resources/view/freeradius3/users-v030.js:63
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:154 htdocs/luci-static/resources/view/freeradius3/clients-v040.js:58 htdocs/luci-static/resources/view/freeradius3/users-v040.js:63
 msgid "Enabled"
 msgstr "已启用"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:84
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:84
 msgid "Encrypted"
 msgstr "已加密"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:76
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:76
 msgid "Expired"
 msgstr "已过期"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:210
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:210
 msgid "Extra arguments"
 msgstr "额外参数"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:91
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:91
 msgid "Failed"
 msgstr "失败"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:77
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:77
 msgid "Fingerprint (SHA-256)"
 msgstr "指纹（SHA-256）"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:197
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:197
 msgid "FreeRADIUS"
 msgstr "FreeRADIUS"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:145
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:145
 msgid "FreeRADIUS is not installed or the service init script is missing."
 msgstr "FreeRADIUS 未安装，或缺少服务 init 脚本。"
 
@@ -260,167 +256,179 @@ msgstr "FreeRADIUS 未安装，或缺少服务 init 脚本。"
 msgid "Grant access to the FreeRADIUS3 management backend"
 msgstr "授予访问 FreeRADIUS3 管理后端的权限"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:158
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:224
+msgid "History retention (days)"
+msgstr "历史保留天数"
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:149
+msgid "History retention: %s days"
+msgstr "历史保留：%s 天"
+
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:140
 msgid "History saved in: %s"
 msgstr "统计历史保存于：%s"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:144
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:144
 msgid "Incompatible"
 msgstr "不兼容"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:63
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:63
 msgid "Invalid certificate"
 msgstr "无效证书"
 
-#: htdocs/luci-static/resources/view/freeradius3/clients-v030.js:47
+#: htdocs/luci-static/resources/view/freeradius3/clients-v040.js:47
 msgid "IP address or network"
 msgstr "IP 地址或网段"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:206
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:206
 msgid "IPv4 or IPv6 address to bind to. Leave empty to listen on all addresses."
 msgstr "要绑定的 IPv4 或 IPv6 地址。留空则监听所有地址。"
 
-#: htdocs/luci-static/resources/view/freeradius3/clients-v030.js:48
+#: htdocs/luci-static/resources/view/freeradius3/clients-v040.js:48
 msgid "IPv4 or IPv6 address, optionally followed by a CIDR prefix (for example 192.168.1.0/24)."
 msgstr "IPv4 或 IPv6 地址，可选带 CIDR 前缀（例如 192.168.1.0/24）。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:73
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:73
 msgid "Issuer"
 msgstr "颁发者"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:95
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:225
+msgid "Keep ended sessions and daily traffic for this many days. 0 keeps history forever; active sessions are kept."
+msgstr "已结束的会话和每日流量按此天数保留；0 表示永久保留；活动会话始终保留。"
+
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:95
 msgid "Key check"
 msgstr "密钥检查"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:155
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:155
 msgid "Last good configuration"
 msgstr "上次成功应用的配置"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:191
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:176
 msgid "Last update"
 msgstr "最后更新"
 
-#: htdocs/luci-static/resources/view/freeradius3/clients-v030.js:33
+#: htdocs/luci-static/resources/view/freeradius3/clients-v040.js:33
 msgid "Letters, digits, dot, underscore and hyphen only. Must be unique. Use 1-64 characters."
 msgstr "仅允许字母、数字、点、下划线和连字符。必须唯一。长度 1-64 个字符。"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:33
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:33
 msgid "Letters, digits, dot, underscore, at sign, plus sign and hyphen only. Must be unique. Use 1-64 characters."
 msgstr "仅允许字母、数字、点、下划线、@、加号和连字符。必须唯一。长度 1-64 个字符。"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:205
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:205
 msgid "Listen address"
 msgstr "监听地址"
 
-#: htdocs/luci-static/resources/view/freeradius3/logs-v030.js:50
+#: htdocs/luci-static/resources/view/freeradius3/logs-v040.js:50
 msgid "Log file: %s"
 msgstr "日志文件：%s"
 
-#: htdocs/luci-static/resources/view/freeradius3/logs-v030.js:94 root/usr/share/luci/menu.d/luci-app-freeradius3.json:75
+#: htdocs/luci-static/resources/view/freeradius3/logs-v040.js:94 root/usr/share/luci/menu.d/luci-app-freeradius3.json:75
 msgid "Logs"
 msgstr "日志"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:187
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:172
 msgid "MAC / IP"
 msgstr "MAC / IP"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:152
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:152
 msgid "Managed by this plugin"
 msgstr "由本插件管理"
 
-#: htdocs/luci-static/resources/view/freeradius3/clients-v030.js:32
+#: htdocs/luci-static/resources/view/freeradius3/clients-v040.js:32
 msgid "Name"
 msgstr "名称"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:188
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:173
 msgid "NAS"
 msgstr "NAS"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:152
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:152
 msgid "No"
 msgstr "否"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:240
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:225
 msgid "No accounting records found."
 msgstr "未找到计费记录。"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:180
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:165
 msgid "No active sessions found."
 msgstr "未找到活动会话。"
 
-#: htdocs/luci-static/resources/freeradius3/common-v030.js:375
+#: htdocs/luci-static/resources/freeradius3/common-v040.js:375
 msgid "No changes to apply."
 msgstr "没有需要应用的更改。"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:51
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:49
 msgid "No daily accounting records."
 msgstr "没有每日计费记录。"
 
-#: htdocs/luci-static/resources/view/freeradius3/logs-v030.js:55
+#: htdocs/luci-static/resources/view/freeradius3/logs-v040.js:55
 msgid "No explicit log file setting was found; using the default path."
 msgstr "未找到显式的日志文件设置，使用默认路径。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:212 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:222 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:241 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:405
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:212 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:222 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:241 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:405
 msgid "No file selected"
 msgstr "未选择文件"
 
-#: htdocs/luci-static/resources/freeradius3/common-v030.js:164 htdocs/luci-static/resources/view/freeradius3/overview-v030.js:54
+#: htdocs/luci-static/resources/freeradius3/common-v040.js:164 htdocs/luci-static/resources/view/freeradius3/overview-v040.js:54
 msgid "No output"
 msgstr "无输出"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:153
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:153
 msgid "none"
 msgstr "无"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:155 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:154 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:156
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:155 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:154 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:156
 msgid "Not available"
 msgstr "不可用"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:93
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:93
 msgid "Not checked"
 msgstr "未检查"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:149
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:149
 msgid "Not configured"
 msgstr "未配置"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:84
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:84
 msgid "Not encrypted"
 msgstr "未加密"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:151 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:60
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:151 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:60
 msgid "Not installed"
 msgstr "未安装"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:89
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:89
 msgid "OK"
 msgstr "正常"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:297 root/usr/share/luci/menu.d/luci-app-freeradius3.json:63
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:277 root/usr/share/luci/menu.d/luci-app-freeradius3.json:63
 msgid "Online Sessions"
 msgstr "在线会话"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:348
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:348
 msgid "Optional"
 msgstr "可选"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:211
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:211
 msgid "Optional command-line arguments passed to radiusd, for example -x."
 msgstr "传递给 radiusd 的可选命令行参数，例如 -x。"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:68
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:68
 msgid "Optional FreeRADIUS reply attributes. Add one line per attribute, for example Reply-Message = \"Welcome\"."
 msgstr "可选的 FreeRADIUS 回复属性。每行一个属性，例如 Reply-Message = \"Welcome\"。"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:54
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:54
 msgid "Optional. Assigns a dynamic VLAN through RADIUS tunnel attributes when the NAS supports it."
 msgstr "可选。当 NAS 支持时，通过 RADIUS 隧道属性分配动态 VLAN。"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:59
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:59
 msgid "Optional. Maximum session duration passed to the NAS as Session-Timeout."
 msgstr "可选。作为 Session-Timeout 传递给 NAS 的最大会话时长。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:143
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:143
 msgid "Original eap configuration"
 msgstr "原始 eap 配置"
 
@@ -428,51 +436,51 @@ msgstr "原始 eap 配置"
 msgid "Overview"
 msgstr "概览"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:47
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:47
 msgid "Password"
 msgstr "密码"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:208
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:208
 msgid "Paste PEM text here"
 msgstr "在此粘贴 PEM 文本"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:301
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:301
 msgid "Paste PEM text instead"
 msgstr "改为粘贴 PEM 文本"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:336
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:336
 msgid "PEM certificate chain starting with the server certificate, followed by intermediates if any."
 msgstr "以服务器证书开头的 PEM 证书链，如有中间证书请一并附上。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:331
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:331
 msgid "PEM certificate of the CA that signs the server certificate."
 msgstr "签署服务器证书的 CA 的 PEM 证书。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:341
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:341
 msgid "PEM private key matching the server certificate. It may be encrypted."
 msgstr "与服务器证书匹配的 PEM 私钥，可以加密。"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:215
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:215
 msgid "Persistent directory for accounting statistics. Default: /etc/freeradius3/accounting."
 msgstr "计费统计的持久化保存目录。默认：/etc/freeradius3/accounting。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:375
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:375
 msgid "Please wait for the selected files to finish loading."
 msgstr "请等待所选文件加载完成。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:83
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:83
 msgid "Private key"
 msgstr "私钥"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:148 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:356
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:148 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:356
 msgid "Private key password"
 msgstr "私钥密码"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:152
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:152
 msgid "Process ID"
 msgstr "进程 ID"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:149
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:149
 msgid "Protected"
 msgstr "受保护"
 
@@ -480,287 +488,287 @@ msgstr "受保护"
 msgid "Radius"
 msgstr "Radius"
 
-#: htdocs/luci-static/resources/view/freeradius3/clients-v030.js:14
+#: htdocs/luci-static/resources/view/freeradius3/clients-v040.js:14
 msgid "RADIUS clients"
 msgstr "RADIUS 客户端"
 
-#: htdocs/luci-static/resources/view/freeradius3/clients-v030.js:15
+#: htdocs/luci-static/resources/view/freeradius3/clients-v040.js:15
 msgid "RADIUS clients (NAS) that are allowed to send authentication and accounting requests. The built-in localhost clients are not shown here."
 msgstr "允许发送认证和计费请求的 RADIUS 客户端（NAS）。内置的 localhost 客户端不在此处显示。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:253
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:253
 msgid "Reading file…"
 msgstr "正在读取文件…"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:127 htdocs/luci-static/resources/view/freeradius3/overview-v030.js:191 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:113 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:168 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:302 htdocs/luci-static/resources/view/freeradius3/logs-v030.js:99
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:127 htdocs/luci-static/resources/view/freeradius3/overview-v040.js:191 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:113 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:168 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:282 htdocs/luci-static/resources/view/freeradius3/logs-v040.js:99
 msgid "Refresh"
 msgstr "刷新"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:46 htdocs/luci-static/resources/view/freeradius3/overview-v030.js:104
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:46 htdocs/luci-static/resources/view/freeradius3/overview-v040.js:104
 msgid "Refresh failed"
 msgstr "刷新失败"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:67
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:67
 msgid "Reply attributes"
 msgstr "回复属性"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:175
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:175
 msgid "Restart"
 msgstr "重启"
 
-#: htdocs/luci-static/resources/freeradius3/common-v030.js:152
+#: htdocs/luci-static/resources/freeradius3/common-v040.js:152
 msgid "Rollback errors:"
 msgstr "回滚错误："
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:151
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:151
 msgid "Running"
 msgstr "运行中"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:426
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:426
 msgid "Select all three PEM files for each upload: the CA certificate, the server certificate chain and the matching private key. The original eap configuration is not modified."
 msgstr "每次上传都必须提供全部三个 PEM 文件：CA 证书、服务器证书链和匹配的私钥。不会修改原始 eap 配置。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:155
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:155
 msgid "Server backup"
 msgstr "服务器备份"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:161
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:161
 msgid "Server certificate and private key"
 msgstr "服务器证书和私钥"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:335
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:335
 msgid "Server certificate chain"
 msgstr "服务器证书链"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:340
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:340
 msgid "Server private key"
 msgstr "服务器私钥"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:81
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:81
 msgid "Service action completed."
 msgstr "服务操作已完成。"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:95 htdocs/luci-static/resources/view/freeradius3/overview-v030.js:97
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:95 htdocs/luci-static/resources/view/freeradius3/overview-v040.js:97
 msgid "Service action failed"
 msgstr "服务操作失败"
 
-#: htdocs/luci-static/resources/view/freeradius3/logs-v030.js:40 htdocs/luci-static/resources/view/freeradius3/logs-v030.js:61 htdocs/luci-static/resources/view/freeradius3/logs-v030.js:85
+#: htdocs/luci-static/resources/view/freeradius3/logs-v040.js:40 htdocs/luci-static/resources/view/freeradius3/logs-v040.js:61 htdocs/luci-static/resources/view/freeradius3/logs-v040.js:85
 msgid "Service log"
 msgstr "服务日志"
 
-#: htdocs/luci-static/resources/freeradius3/common-v030.js:144
+#: htdocs/luci-static/resources/freeradius3/common-v040.js:144
 msgid "Service output:"
 msgstr "服务输出："
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:75
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:75
 msgid "Service restarted."
 msgstr "服务已重启。"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:200
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:200
 msgid "Service settings"
 msgstr "服务设置"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:201
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:201
 msgid "Service settings. The listen address and extra arguments are rendered into /etc/default/radiusd."
 msgstr "服务设置。监听地址和附加参数会写入 /etc/default/radiusd。"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:71
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:71
 msgid "Service started."
 msgstr "服务已启动。"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:118 htdocs/luci-static/resources/view/freeradius3/overview-v030.js:138
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:118 htdocs/luci-static/resources/view/freeradius3/overview-v040.js:138
 msgid "Service status"
 msgstr "服务状态"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:73
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:73
 msgid "Service stopped."
 msgstr "服务已停止。"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:139
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:121
 msgid "Session data"
 msgstr "会话数据"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:189
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:174
 msgid "Session ID"
 msgstr "会话 ID"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:58
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:58
 msgid "Session timeout (seconds)"
 msgstr "会话超时（秒）"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:247
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:232
 msgid "Sessions"
 msgstr "会话数"
 
-#: htdocs/luci-static/resources/view/freeradius3/clients-v030.js:52
+#: htdocs/luci-static/resources/view/freeradius3/clients-v040.js:52
 msgid "Shared secret"
 msgstr "共享密钥"
 
-#: htdocs/luci-static/resources/view/freeradius3/clients-v030.js:53
+#: htdocs/luci-static/resources/view/freeradius3/clients-v040.js:53
 msgid "Shared with the NAS. Up to 128 characters."
 msgstr "与 NAS 共享的密钥。最多 128 个字符。"
 
-#: htdocs/luci-static/resources/view/freeradius3/logs-v030.js:67
+#: htdocs/luci-static/resources/view/freeradius3/logs-v040.js:67
 msgid "Showing the last %s lines."
 msgstr "显示最后 %s 行。"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:168
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:153
 msgid "Some accounting files could not be read."
 msgstr "部分计费文件无法读取。"
 
-#: htdocs/luci-static/resources/freeradius3/common-v030.js:149 htdocs/luci-static/resources/view/freeradius3/overview-v030.js:57
+#: htdocs/luci-static/resources/freeradius3/common-v040.js:149 htdocs/luci-static/resources/view/freeradius3/overview-v040.js:57
 msgid "Some output was truncated."
 msgstr "部分输出已被截断。"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:163
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:163
 msgid "Start"
 msgstr "启动"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:154
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:154
 msgid "Start on boot"
 msgstr "开机自启"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:190
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:175
 msgid "Started"
 msgstr "开始时间"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:150
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:150
 msgid "State"
 msgstr "状态"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:87
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:85
 msgid "Statistics cleared."
 msgstr "统计已清空。"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:169
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:169
 msgid "Stop"
 msgstr "停止"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:151
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:151
 msgid "Stopped"
 msgstr "已停止"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:72
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:72
 msgid "Subject"
 msgstr "主题"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:79
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:79
 msgid "Subject Alternative Name"
 msgstr "主题备用名称"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:173
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:158
 msgid "Summary"
 msgstr "摘要"
 
-#: htdocs/luci-static/resources/freeradius3/common-v030.js:134
+#: htdocs/luci-static/resources/freeradius3/common-v040.js:134
 msgid "The configuration has been saved but validation failed. Correct it and apply again."
 msgstr "配置已保存，但校验失败。请修正后重新应用。"
 
-#: htdocs/luci-static/resources/freeradius3/common-v030.js:121
+#: htdocs/luci-static/resources/freeradius3/common-v040.js:121
 msgid "The configuration was rolled back to the last successfully applied state."
 msgstr "配置已回滚到上一次成功应用的状态。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:138
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:138
 msgid "The current certificates are not managed by this plugin and may be the stock demo certificates. Upload your own CA and server certificates before using 802.1X."
 msgstr "当前证书不是由本插件管理的，可能是系统自带的演示证书。使用 802.1X 前，请上传你自己的 CA 和服务器证书。"
 
-#: htdocs/luci-static/resources/view/freeradius3/logs-v030.js:71
+#: htdocs/luci-static/resources/view/freeradius3/logs-v040.js:71
 msgid "The displayed output was truncated."
 msgstr "显示的日志已被截断。"
 
-#: htdocs/luci-static/resources/view/freeradius3/logs-v030.js:59
+#: htdocs/luci-static/resources/view/freeradius3/logs-v040.js:59
 msgid "The log file does not exist yet."
 msgstr "日志文件尚不存在。"
 
-#: htdocs/luci-static/resources/view/freeradius3/logs-v030.js:76
+#: htdocs/luci-static/resources/view/freeradius3/logs-v040.js:76
 msgid "The log file is empty."
 msgstr "日志文件为空。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:127
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:127
 msgid "The original eap configuration could not be used for certificate management. Uploads are disabled until it is restored."
 msgstr "无法使用原始 eap 配置进行证书管理。在恢复之前，上传功能已禁用。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:353
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:353
 msgid "The original eap configuration does not configure a key password. Leave this field empty unless the uploaded key is encrypted."
 msgstr "原始 eap 配置未设置私钥密码。除非上传的私钥已加密，否则请留空。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:352
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:352
 msgid "The original eap configuration expects a password-protected key. Enter the password of the uploaded key if needed; it will be re-encrypted with the configured eap password."
 msgstr "原始 eap 配置要求使用带密码保护的私钥。如有需要，请输入所上传私钥的密码；私钥将使用 eap 配置中设置的密码重新加密。"
 
-#: htdocs/luci-static/resources/freeradius3/common-v030.js:123
+#: htdocs/luci-static/resources/freeradius3/common-v040.js:123
 msgid "The previous files were restored."
 msgstr "已恢复先前的文件。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:432
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:432
 msgid "The private key password is only used in memory and is not stored."
 msgstr "私钥密码仅在内存中使用，不会被保存。"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:99
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:97
 msgid "This clears the stored user, session and daily statistics. Raw detail files are not deleted, and ongoing sessions will continue to accumulate."
 msgstr "这会清空已保存的用户、会话和每日统计。原始计费文件不会删除，正在进行的会话会继续累计。"
 
-#: htdocs/luci-static/resources/view/freeradius3/clients-v030.js:42
+#: htdocs/luci-static/resources/view/freeradius3/clients-v040.js:42
 msgid "This name is reserved for a built-in client."
 msgstr "该名称已被内置客户端占用。"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:239 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:278
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:224 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:263
 msgid "Traffic by user"
 msgstr "按用户统计的流量"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:140
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:122
 msgid "Unable to read accounting sessions."
 msgstr "无法读取计费会话。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:105
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:105
 msgid "Unable to read the certificate status."
 msgstr "无法读取证书状态。"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:119
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:119
 msgid "Unable to read the FreeRADIUS service status."
 msgstr "无法读取 FreeRADIUS 服务状态。"
 
-#: htdocs/luci-static/resources/view/freeradius3/logs-v030.js:41
+#: htdocs/luci-static/resources/view/freeradius3/logs-v040.js:41
 msgid "Unable to read the log file."
 msgstr "无法读取日志文件。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:272 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:280
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:272 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:280
 msgid "Unable to read the selected file."
 msgstr "无法读取所选文件。"
 
-#: htdocs/luci-static/resources/freeradius3/common-v030.js:103 htdocs/luci-static/resources/freeradius3/common-v030.js:118 htdocs/luci-static/resources/freeradius3/common-v030.js:155 htdocs/luci-static/resources/freeradius3/common-v030.js:337 htdocs/luci-static/resources/view/freeradius3/overview-v030.js:21 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:19 htdocs/luci-static/resources/view/freeradius3/certs-v030.js:130
+#: htdocs/luci-static/resources/freeradius3/common-v040.js:103 htdocs/luci-static/resources/freeradius3/common-v040.js:118 htdocs/luci-static/resources/freeradius3/common-v040.js:155 htdocs/luci-static/resources/freeradius3/common-v040.js:337 htdocs/luci-static/resources/view/freeradius3/overview-v040.js:21 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:19 htdocs/luci-static/resources/view/freeradius3/certs-v040.js:130
 msgid "Unknown error"
 msgstr "未知错误"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:48
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:48
 msgid "Up to 128 characters. Stored in the plugin UCI configuration, not in the generated users file in cleartext."
 msgstr "最多 128 个字符。保存在插件的 UCI 配置中，不会以明文写入生成的 users 文件。"
 
-#: htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:58 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:193 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:250
+#: htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:56 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:178 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:235
 msgid "Upload"
 msgstr "上传"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:367
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:367
 msgid "Upload and apply"
 msgstr "上传并应用"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:424
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:424
 msgid "Upload certificate files"
 msgstr "上传证书文件"
 
-#: htdocs/luci-static/resources/view/freeradius3/clients-v030.js:39
+#: htdocs/luci-static/resources/view/freeradius3/clients-v040.js:39
 msgid "Use 1-64 letters, digits, dot, underscore or hyphen, starting with a letter or digit."
 msgstr "使用 1-64 个字母、数字、点、下划线或连字符，且以字母或数字开头。"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:39
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:39
 msgid "Use 1-64 letters, digits, dot, underscore, at sign, plus sign or hyphen, starting with a letter or digit."
 msgstr "使用 1-64 个字母、数字、点、下划线、@、加号或连字符，且以字母或数字开头。"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:27 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:186 htdocs/luci-static/resources/view/freeradius3/sessions-v030.js:246
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:27 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:171 htdocs/luci-static/resources/view/freeradius3/sessions-v040.js:231
 msgid "User"
 msgstr "用户"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:32
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:32
 msgid "Username"
 msgstr "用户名"
 
@@ -768,34 +776,34 @@ msgstr "用户名"
 msgid "Users"
 msgstr "用户"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:15
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:15
 msgid "Users who may authenticate via 802.1X/EAP. Passwords and reply attributes are stored in the plugin UCI configuration."
 msgstr "可通过 802.1X/EAP 认证的用户。密码和回复属性保存在插件的 UCI 配置中。"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:76
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:76
 msgid "Valid"
 msgstr "有效"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:74
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:74
 msgid "Valid from"
 msgstr "生效时间"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:75
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:75
 msgid "Valid until"
 msgstr "过期时间"
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:76
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:76
 msgid "Validity"
 msgstr "有效性"
 
-#: htdocs/luci-static/resources/view/freeradius3/users-v030.js:53
+#: htdocs/luci-static/resources/view/freeradius3/users-v040.js:53
 msgid "VLAN ID"
 msgstr "VLAN ID"
 
-#: htdocs/luci-static/resources/view/freeradius3/overview-v030.js:143
+#: htdocs/luci-static/resources/view/freeradius3/overview-v040.js:143
 msgid "Warning:"
 msgstr "警告："
 
-#: htdocs/luci-static/resources/view/freeradius3/certs-v030.js:152
+#: htdocs/luci-static/resources/view/freeradius3/certs-v040.js:152
 msgid "Yes"
 msgstr "是"

@@ -18,7 +18,7 @@ const PENDING_SUCCESS_KEY = 'freeradius3.pending.success';
 	const link = document.createElement('link');
 
 	link.rel = 'stylesheet';
-	link.href = '/luci-static/resources/freeradius3/mobile.css?v=0.3.0';
+	link.href = '/luci-static/resources/freeradius3/mobile.css?v=0.4.0';
 	link.setAttribute('data-fr3-mobile-css', '1');
 	document.head.appendChild(link);
 })();

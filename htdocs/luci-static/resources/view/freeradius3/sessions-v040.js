@@ -2,7 +2,7 @@
 
 'require view';
 'require ui';
-'require freeradius3.common-v030 as fr3';
+'require freeradius3.common-v040 as fr3';
 
 return view.extend({
 	load: function() {
@@ -14,8 +14,6 @@ return view.extend({
 	render: function(data) {
 		const view = this;
 		const contentEl = E('div');
-		const REFRESH_INTERVAL = 15000;
-		let refreshTimer = null;
 		let refreshing = false;
 
 		function fetchData() {
@@ -110,22 +108,6 @@ return view.extend({
 			]);
 		}
 
-		function refreshTick() {
-			if (!contentEl.isConnected) {
-				if (refreshTimer != null) {
-					clearInterval(refreshTimer);
-					refreshTimer = null;
-				}
-
-				return;
-			}
-
-			if (document.hidden || refreshing)
-				return;
-
-			refreshData();
-		}
-
 		function replaceContent(res) {
 			while (contentEl.firstChild)
 				contentEl.removeChild(contentEl.firstChild);
@@ -162,6 +144,9 @@ return view.extend({
 				summary.push(E('div', { 'class': 'cbi-section-descr' },
 					_('Delete old detail files after counting: enabled')));
 			}
+
+			summary.push(E('div', { 'class': 'cbi-section-descr' },
+				_('History retention: %s days').format(res.history_days ?? 0)));
 
 			if ((files.failed ?? 0) > 0) {
 				summary.push(E('div', { 'class': 'alert-message warning' }, [
@@ -288,11 +273,6 @@ return view.extend({
 		replaceContent(data);
 		fr3.schedulePendingMessages();
 
-		if (refreshTimer != null)
-			clearInterval(refreshTimer);
-
-		refreshTimer = setInterval(refreshTick, REFRESH_INTERVAL);
-
 		return E('div', {}, [
 			E('h2', _('Online Sessions')),
 			E('div', { 'class': 'button-row' }, [
@@ -304,8 +284,6 @@ return view.extend({
 					'class': 'btn cbi-button cbi-button-remove',
 					'click': ui.createHandlerFn(view, handleClear)
 				}, [ _('Clear statistics') ]),
-				E('span', { 'class': 'cbi-section-descr', 'style': 'margin: 0;' },
-					_('Auto-refreshes every 15 seconds.'))
 			]),
 			contentEl
 		]);
